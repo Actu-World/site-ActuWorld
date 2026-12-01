@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
@@ -8,7 +8,6 @@ import { LaunchBanner } from './components/LaunchBanner';
 import { BackToTop } from './components/ui/BackToTop';
 import { CookieBanner } from './components/ui/CookieBanner';
 import { useGoogleAnalytics } from './hooks/useGoogleAnalytics';
-import { captureWaitlistSource } from './lib/waitlistSource';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const AppPage = lazy(() => import('./pages/AppPage'));
@@ -27,7 +26,6 @@ const AccountDeletionPage = lazy(() => import('./pages/AccountDeletionPage'));
 const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
 const EditorialGuidelinesPage = lazy(() => import('./pages/EditorialGuidelinesPage'));
 const OpenInAppPage = lazy(() => import('./pages/OpenInAppPage'));
-const WaitlistPage = lazy(() => import('./pages/WaitlistPage'));
 const DownloadPage = lazy(() => import('./pages/DownloadPage'));
 const AsvExtensionLegalPage = lazy(() => import('./pages/AsvExtensionLegalPage'));
 const ProLoginPage = lazy(() => import('./pages/pro/ProLoginPage'));
@@ -78,11 +76,6 @@ export default function App() {
   // Initialize Google Analytics
   useGoogleAnalytics();
 
-  // Provenance des liens de campagne (?src=ig, UTM) pour la liste d'attente
-  useEffect(() => {
-    captureWaitlistSource(location.search);
-  }, [location.search]);
-
   return (
     <MotionConfig reducedMotion="user">
       {!isStudio && (
@@ -117,8 +110,9 @@ export default function App() {
             <Route path="/charte-editoriale" element={<EditorialGuidelinesPage />} />
             <Route path="/editorial-guidelines" element={<EditorialGuidelinesPage />} />
             <Route path="/partenaires" element={<PartnersPage />} />
-            <Route path="/liste-attente" element={<WaitlistPage />} />
-            <Route path="/waitlist" element={<WaitlistPage />} />
+            {/* Ancienne liste d'attente (liens des bios, mails) : l'app est sortie le 01/12/2026. */}
+            <Route path="/liste-attente" element={<Navigate to="/telecharger" replace />} />
+            <Route path="/waitlist" element={<Navigate to="/telecharger" replace />} />
             <Route path="/telecharger" element={<DownloadPage />} />
             <Route path="/download" element={<DownloadPage />} />
             {/* Atterrissage des liens partagés depuis l'app (deep links actuworld.fr). */}

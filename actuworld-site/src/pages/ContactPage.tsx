@@ -58,7 +58,7 @@ export default function ContactPage() {
       <PageMeta
         title={t("Contact | Écrire à ActuWorld", "Contact | Write to ActuWorld")}
         description={t(
-          "Écris à l'équipe ActuWorld : créateurs, médias, éducateurs ou curieux. L'app sort officiellement le 1er décembre sur l'App Store et Google Play.",
+          "Écris à l'équipe ActuWorld : créateurs, médias, éducateurs ou curieux. L'app est disponible sur l'App Store et Google Play.",
           "Write to the ActuWorld team: creators, media, educators or curious minds. The app officially launches on December 1 on the App Store and Google Play."
         )}
         path="/contact"
@@ -139,16 +139,16 @@ export default function ContactPage() {
       {/* SORTIE */}
       <Section>
         <AnimatedSection className="max-w-2xl mx-auto lg:mx-0 text-center lg:text-left">
-          <H2>{t("Le 1er décembre sur l'App Store et Google Play", "December 1 on the App Store and Google Play")}</H2>
+          <H2>{t("Disponible sur l'App Store et Google Play", "Available on the App Store and Google Play")}</H2>
           <p className="lead mt-4 mx-auto lg:mx-0">
             {t(
-              "Lancement officiel le 1er décembre. Laisse ton e-mail et on te prévient le jour J.",
-              "Official launch on December 1. Leave your email and we'll let you know on the day."
+              "L'app est gratuite. Installe-la et commence à lire l'info avec ses sources.",
+              "The app is free. Install it and start reading the news with its sources."
             )}
           </p>
           <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center lg:justify-start gap-x-8 gap-y-3">
-            <Link to="/liste-attente" className="btn-primary w-full sm:w-auto justify-center">
-              {t("Être prévenu", "Get notified")}
+            <Link to="/telecharger" className="btn-primary w-full sm:w-auto justify-center">
+              {t("Télécharger l'app", "Download the app")}
             </Link>
             <Link to="/faq" className="btn-link py-2">
               {t("Lire la FAQ", "Read the FAQ")} <ChevronRight className="w-4 h-4" aria-hidden="true" />

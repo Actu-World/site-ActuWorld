@@ -6,7 +6,8 @@ import { Section } from "../components/Section";
 import { H2 } from "../components/H2";
 import { PageMeta } from "../components/PageMeta";
 import { PageWrapper, AnimatedSection, staggerContainer, fadeInUp } from "../components/animations";
-import { WaitlistForm } from "../components/ui/WaitlistForm";
+import { QRCodeSVG } from "qrcode.react";
+import { DOWNLOAD_URL, STORE_URLS } from "../lib/stores";
 import { Tooltip } from "../components/ui/Tooltip";
 import { LogoMark } from "../components/LogoMark";
 import { EpitechLogo } from "../components/EpitechLogo";
@@ -314,7 +315,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* REJOINDRE : panneau vert, alerte de sortie */}
+      {/* REJOINDRE : panneau vert, téléchargement de l'app */}
       <section id="rejoindre" className="pb-20 md:pb-28 pt-4">
         <div className="max-w-6xl mx-auto container-px">
           <AnimatedSection>
@@ -324,16 +325,38 @@ export default function HomePage() {
             >
               <div>
                 <h2 className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.1] tracking-[-0.015em] font-bold text-white">
-                  {t("Le 1er décembre sur l'App Store et Google Play", "December 1 on the App Store and Google Play")}
+                  {t("Disponible sur l'App Store et Google Play", "Available on the App Store and Google Play")}
                 </h2>
                 <p className="mt-4 text-white/80 text-lg max-w-md">
                   {t(
-                    "Lancement officiel le 1er décembre. Laisse ton e-mail, on te prévient le jour J.",
-                    "Official launch on December 1. Leave your email and we'll let you know on the day."
+                    "L'app est gratuite. Installe-la et lis l'info avec ses sources.",
+                    "The app is free. Install it and read the news with its sources."
                   )}
                 </p>
               </div>
-              <WaitlistForm tone="dark" />
+              <div className="flex flex-col sm:flex-row lg:justify-end items-center gap-6 lg:gap-8">
+                <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full sm:w-auto">
+                  <a href={STORE_URLS.appStore} className="btn-primary justify-center !bg-[#A8D5BA] !text-[#0F1512] hover:!bg-white">
+                    App Store
+                  </a>
+                  <a href={STORE_URLS.playStore} className="btn-primary justify-center !bg-[#A8D5BA] !text-[#0F1512] hover:!bg-white">
+                    Google Play
+                  </a>
+                </div>
+                <div className="hidden md:block text-center">
+                  <div className="mx-auto w-fit rounded-2xl bg-white p-3">
+                    <QRCodeSVG
+                      value={DOWNLOAD_URL}
+                      size={132}
+                      marginSize={0}
+                      aria-label={t("QR code de téléchargement de l'app", "App download QR code")}
+                    />
+                  </div>
+                  <p className="text-sm text-white/70 mt-3 max-w-[170px] mx-auto">
+                    {t("Scanne avec ton téléphone", "Scan with your phone")}
+                  </p>
+                </div>
+              </div>
             </div>
           </AnimatedSection>
         </div>

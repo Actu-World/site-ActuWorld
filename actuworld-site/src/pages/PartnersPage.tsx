@@ -43,8 +43,8 @@ export default function PartnersPage() {
       icon: Megaphone,
       title: t("Créateurs et ambassadeurs", "Creators and ambassadors"),
       desc: t(
-        "Fais connaître ActuWorld à ta communauté avant le lancement officiel du 1er décembre.",
-        "Introduce ActuWorld to your community ahead of the official launch on December 1."
+        "Fais connaître ActuWorld à ta communauté, maintenant que l'app est disponible.",
+        "Introduce ActuWorld to your community, now that the app is available."
       ),
     },
   ];

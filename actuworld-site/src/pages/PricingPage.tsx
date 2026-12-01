@@ -99,8 +99,8 @@ export default function PricingPage() {
         t("Votes communautaires", "Community voting"),
         t("Suivre des créateurs", "Follow creators"),
       ],
-      cta: t("Être prévenu", "Get notified"),
-      to: "/liste-attente",
+      cta: t("Télécharger l'app", "Download the app"),
+      to: "/telecharger",
       featured: false,
     },
     {
@@ -114,8 +114,8 @@ export default function PricingPage() {
         t("Écrire sur ordinateur avec le Studio", "Write on desktop with the Studio"),
         t("Statistiques de base", "Basic analytics"),
       ],
-      cta: t("Être prévenu", "Get notified"),
-      to: "/liste-attente",
+      cta: t("Télécharger l'app", "Download the app"),
+      to: "/telecharger",
       featured: false,
     },
   ];
@@ -204,8 +204,8 @@ export default function PricingPage() {
       a: t("Pas de publicité, pas de vente de données, et aucun système de don entre utilisateurs pour l'instant. Le financement viendra d'ASV Pro, l'outil des professionnels de l'information. La lecture et la publication dans l'app resteront gratuites.", "No advertising, no data sales, and no donation system between users for now. Funding will come from ASV Pro, the tool for information professionals. Reading and publishing in the app will remain free."),
     },
     {
-      q: t("Quand l'app sera-t-elle disponible ?", "When will the app be available?"),
-      a: t("ActuWorld sort officiellement le 1er décembre sur l'App Store et Google Play. Laisse ton e-mail pour être prévenu le jour J.", "ActuWorld officially launches on December 1 on the App Store and Google Play. Leave your email to be notified on the day."),
+      q: t("Où télécharger l'app ?", "Where can I download the app?"),
+      a: t("ActuWorld est disponible gratuitement sur l'App Store et Google Play depuis le 1er décembre 2026.", "ActuWorld has been available for free on the App Store and Google Play since December 1, 2026."),
     },
   ];
 
