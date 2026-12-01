@@ -25,6 +25,7 @@ const LegalNoticePage = lazy(() => import('./pages/LegalNoticePage'));
 const PartnersPage = lazy(() => import('./pages/PartnersPage'));
 const AccountDeletionPage = lazy(() => import('./pages/AccountDeletionPage'));
 const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
+const EditorialGuidelinesPage = lazy(() => import('./pages/EditorialGuidelinesPage'));
 const OpenInAppPage = lazy(() => import('./pages/OpenInAppPage'));
 const WaitlistPage = lazy(() => import('./pages/WaitlistPage'));
 const DownloadPage = lazy(() => import('./pages/DownloadPage'));
@@ -113,6 +114,8 @@ export default function App() {
             <Route path="/suppression-compte" element={<AccountDeletionPage />} />
             <Route path="/securite-enfants" element={<ChildSafetyPage />} />
             <Route path="/child-safety" element={<ChildSafetyPage />} />
+            <Route path="/charte-editoriale" element={<EditorialGuidelinesPage />} />
+            <Route path="/editorial-guidelines" element={<EditorialGuidelinesPage />} />
             <Route path="/partenaires" element={<PartnersPage />} />
             <Route path="/liste-attente" element={<WaitlistPage />} />
             <Route path="/waitlist" element={<WaitlistPage />} />

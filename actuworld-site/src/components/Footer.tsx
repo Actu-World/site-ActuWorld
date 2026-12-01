@@ -26,6 +26,7 @@ export const Footer: React.FC = () => {
   const legal = [
     { to: '/privacy', label: t('Confidentialité', 'Privacy') },
     { to: '/terms', label: t("Conditions d'utilisation", 'Terms of use') },
+    { to: '/charte-editoriale', label: t('Charte éditoriale', 'Editorial guidelines') },
     { to: '/mentions-legales', label: t('Mentions légales', 'Legal notice') },
     { to: '/securite-enfants', label: t('Sécurité des mineurs', 'Child safety') },
     { to: '/suppression-compte', label: t('Supprimer mon compte', 'Delete my account') },
