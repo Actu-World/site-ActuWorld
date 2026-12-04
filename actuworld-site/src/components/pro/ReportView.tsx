@@ -21,7 +21,7 @@ function ToneDot({ color }: { color: string }) {
  * « une source par passage », l'auteur a attaché ses sources lui-même : on les
  * montre toutes, y compris celle qui ne parle pas du passage.
  */
-function Passage({ view, lang, textScope }: { view: SectionView; lang: Lang; textScope: boolean }) {
+function Passage({ view, lang, textScope, footer }: { view: SectionView; lang: Lang; textScope: boolean; footer?: ReactNode }) {
   const t = (fr: string, en: string) => (lang === 'en' ? en : fr);
   const lines = textScope
     ? view.lines.filter((line) => line.stance === 'supports' || line.stance === 'contradicts')
@@ -134,6 +134,7 @@ function Passage({ view, lang, textScope }: { view: SectionView; lang: Lang; tex
           </li>
         ))}
       </ul>
+      {footer}
     </li>
   );
 }
@@ -147,9 +148,11 @@ type Props = {
   banner?: ReactNode;
   /** Synthèse et « À reprendre avant publication » (formule Pro). Vrai par défaut. */
   showReview?: boolean;
+  /** Sous chaque passage (ex. « Contester ce verdict », rapport privé seulement). */
+  passageFooter?: (view: SectionView) => ReactNode;
 };
 
-export default function ReportView({ data, lang, actions, banner, showReview = true }: Props) {
+export default function ReportView({ data, lang, actions, banner, showReview = true, passageFooter }: Props) {
   const t = (fr: string, en: string) => (lang === 'en' ? en : fr);
   const v = data.result?.verification;
   const opinionSourced = !!v?.faithfulness?.opinion_sourced;
@@ -269,7 +272,7 @@ export default function ReportView({ data, lang, actions, banner, showReview = t
 
       {v && (
         <ol className="space-y-5">
-          {views.map((view) => <Passage key={view.index} view={view} lang={lang} textScope={textScope} />)}
+          {views.map((view) => <Passage key={view.index} view={view} lang={lang} textScope={textScope} footer={passageFooter?.(view)} />)}
         </ol>
       )}
 

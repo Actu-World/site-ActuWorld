@@ -3,12 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Check, Copy, Download, Link2, Link2Off, Loader2, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { ProShell } from '../../components/pro/ProShell';
 import ReportView from '../../components/pro/ReportView';
+import { DisputePassage } from '../../components/pro/DisputePassage';
+import { canDispute } from '../../lib/pro/dispute';
 import { ProUpsell } from '../../components/pro/ProUpsell';
 import { featuresOf } from '../../lib/pro/plan';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { proApi } from '../../lib/pro/api';
 import { download, slug } from '../../lib/pro/files';
-import { toMarkdown, type Lang } from '../../lib/pro/report';
+import { toMarkdown, type Lang, type SectionView } from '../../lib/pro/report';
 import type { ProAccess, ProVerificationDetail } from '../../lib/pro/types';
 
 const POLL_MS = 3000;
@@ -188,7 +190,11 @@ function Report({ id, access }: { id: string; access: ProAccess }) {
     </>
   );
 
-  return <ReportView data={detail} lang={lang} actions={actions} showReview={features.review} />;
+  // H1 : contester le verdict d'un passage, sur le rapport privé terminé (jamais sur le lien partagé).
+  const passageFooter = (view: SectionView) =>
+    canDispute(detail.status, view.stance) ? <DisputePassage reportId={detail.id} view={view} lang={lang} /> : null;
+
+  return <ReportView data={detail} lang={lang} actions={actions} showReview={features.review} passageFooter={passageFooter} />;
 }
 
 export default function ProReportPage() {
