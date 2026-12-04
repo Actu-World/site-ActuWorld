@@ -1,8 +1,9 @@
 import { studioApi } from '../studio/api';
 import type { StudioCheckRequest } from '../studio/proCheck';
 import type {
-  ProAccess, ProImportDetail, ProImportSummary, ProInput, ProVerificationDetail, ProVerificationSummary, ReportData, UrlCredibility,
+  ProAccess, ProImportDetail, ProImportSummary, ProInput, ProVerificationDetail, ReportData, UrlCredibility,
 } from './types';
+import type { InviteResult, MyOrg, OrgRole, TeamReportSummary } from './team';
 
 // ASV Pro — appels à /api/pro. Même client que le Studio (jeton Supabase,
 // renouvellement sur 401) ; les lectures renvoient `{ data }`.
@@ -18,10 +19,12 @@ export const proApi = {
   get: (id: string) =>
     studioApi.get<Envelope<ProVerificationDetail>>(`/pro/verifications/${encodeURIComponent(id)}`).then((r) => r.data),
 
-  list: (before?: string, limit = 20) => {
+  /** `scope: 'team'` (5.8) : rapports de toute l'équipe, avec leur auteur (responsable et admins). */
+  list: (before?: string, limit = 20, scope?: 'team') => {
     const params = new URLSearchParams({ limit: String(limit) });
     if (before) params.set('before', before);
-    return studioApi.get<Envelope<ProVerificationSummary[]>>(`/pro/verifications?${params}`).then((r) => r.data);
+    if (scope) params.set('scope', scope);
+    return studioApi.get<Envelope<TeamReportSummary[]>>(`/pro/verifications?${params}`).then((r) => r.data);
   },
 
   remove: (id: string) => studioApi.delete<{ success: boolean }>(`/pro/verifications/${encodeURIComponent(id)}`),
@@ -58,6 +61,19 @@ export const proApi = {
       studioApi.post<Envelope<{ id: string; reused?: boolean }>>(`/pro/imports/${encodeURIComponent(id)}/verify`)
         .then((r) => ({ id: r.data.id, reused: r.data.reused === true })),
     remove: (id: string) => studioApi.delete<{ success: boolean }>(`/pro/imports/${encodeURIComponent(id)}`),
+  },
+
+  /** 5.8 : comptes d'équipe (404 tant que l'API ne les a pas ouverts). */
+  org: {
+    get: () => studioApi.get<Envelope<MyOrg>>('/pro/org').then((r) => r.data),
+    create: (name: string) => studioApi.post<Envelope<{ id: string; name: string }>>('/pro/org', { name }).then((r) => r.data),
+    invite: (email: string, role: OrgRole) =>
+      studioApi.post<Envelope<InviteResult>>('/pro/org/invitations', { email, role }).then((r) => r.data),
+    setRole: (userId: string, role: OrgRole) =>
+      studioApi.patch<{ success: boolean }>(`/pro/org/members/${encodeURIComponent(userId)}`, { role }),
+    remove: (userId: string) => studioApi.delete<{ success: boolean }>(`/pro/org/members/${encodeURIComponent(userId)}`),
+    join: (orgId: string) => studioApi.post<{ success: boolean }>('/pro/org/join', { org_id: orgId }),
+    leave: () => studioApi.post<{ success: boolean; dissolved?: boolean }>('/pro/org/leave'),
   },
 
   checkUrls: (urls: string[]) =>

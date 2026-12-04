@@ -1,3 +1,5 @@
+import type { ProAccessOrg } from './team';
+
 // ASV Pro — types partagés par les pages /pro (réponses de l'API /api/pro).
 // Le résultat d'une vérification est la réponse brute de RECO-SRC : seuls les
 // champs affichés sont typés ici.
@@ -11,6 +13,11 @@ export type ProAccess = {
   used_this_month: number;
   /** Ce que la formule ouvre au-delà du rapport (absent sur une API plus ancienne). */
   features?: ProFeatures;
+  /**
+   * 5.8 : équipe rejointe, ou null. ABSENT tant que l'API n'a pas ouvert les
+   * comptes d'équipe (PRO_TEAMS_ENABLED) : le site n'en montre alors rien.
+   */
+  org?: ProAccessOrg | null;
 };
 
 export type ProFeatures = {

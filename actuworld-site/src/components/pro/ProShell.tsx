@@ -7,12 +7,16 @@ import { useStudioSession } from '../../hooks/useStudioSession';
 import { useProAccess } from '../../hooks/useProAccess';
 import type { ProAccess } from '../../lib/pro/types';
 import { featuresOf } from '../../lib/pro/plan';
+import { showTeamTab } from '../../lib/pro/team';
 
 type Props = {
   title: string;
   path: string;
-  /** Rendu une fois l'accès confirmé (membre ou modérateur). */
-  children: (access: ProAccess) => ReactNode;
+  /**
+   * Rendu une fois l'accès confirmé (membre ou modérateur). `refresh` relit les
+   * droits (ex. après avoir rejoint ou quitté une équipe : formule et quota changent).
+   */
+  children: (access: ProAccess, refresh: () => void) => ReactNode;
 };
 
 /**
@@ -24,7 +28,7 @@ export function ProShell({ title, path, children }: Props) {
   const { isEnglish } = useLanguage();
   const t = (fr: string, en: string) => (isEnglish ? en : fr);
   const { session, isLoading } = useStudioSession();
-  const { access, isLoading: isAccessLoading } = useProAccess(!!session);
+  const { access, isLoading: isAccessLoading, refresh } = useProAccess(!!session);
 
   if (!isLoading && !session) return <Navigate to="/pro" replace />;
   if (!isAccessLoading && session && access && !access.member) return <Navigate to="/pro" replace />;
@@ -36,6 +40,8 @@ export function ProShell({ title, path, children }: Props) {
     { to: '/pro/app', label: t('Reçus de l’app', 'From the app'), locked: false },
     { to: '/pro/historique', label: t('Mes rapports', 'My reports'), locked: historyLocked },
     { to: '/pro/sources', label: t('Qui publie ?', 'Who publishes?'), locked: !!access && !featuresOf(access).publishers },
+    // 5.8 : seulement quand l'API a ouvert les équipes, pour qui en a une ou peut en créer une.
+    ...(access && showTeamTab(access) ? [{ to: '/pro/equipe', label: t('Équipe', 'Team'), locked: false }] : []),
     { to: '/pro/compte', label: t('Compte', 'Account'), locked: false },
   ];
 
@@ -69,7 +75,7 @@ export function ProShell({ title, path, children }: Props) {
           {t('Chargement…', 'Loading…')}
         </div>
       ) : (
-        children(access)
+        children(access, refresh)
       )}
     </div>
   );
