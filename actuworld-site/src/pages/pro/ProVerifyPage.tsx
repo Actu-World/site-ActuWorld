@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import type { ClipboardEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ClipboardPaste, Link2Off, Loader2, Plus, Send, Trash2 } from 'lucide-react';
+import { AlertTriangle, Check, ClipboardPaste, Download, Link2Off, Loader2, Plus, Send, Trash2 } from 'lucide-react';
 import { ProShell } from '../../components/pro/ProShell';
 import { AsvReadabilityHint } from '../../components/studio/AsvReadabilityHint';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { proApi } from '../../lib/pro/api';
 import type { ProAccess, ProInput } from '../../lib/pro/types';
 import {
-  DRAFT_KEY, draftProblems, draftSourceUrls, MAX_DISTINCT_SOURCES, MAX_SECTIONS, MAX_SOURCES, SECTION_MAX, TITLE_MAX,
+  DRAFT_KEY, draftProblems, draftSourceUrls, isUrl, MAX_DISTINCT_SOURCES, MAX_SECTIONS, MAX_SOURCES, SECTION_MAX, TITLE_MAX,
   type Draft, type DraftSection,
 } from '../../lib/pro/draft';
 import { distinctSources, parsePastedHtml, parsePastedText, type PasteResult } from '../../lib/pro/paste';
+import {
+  addFoundLink, draftFromArticle, foundLinks, importWarningWords, type AddLinkResult, type LinkTarget, type ProArticleForm,
+} from '../../lib/pro/articleImport';
+import type { ProSourceInput } from '../../lib/pro/types';
 
 
 const emptySection = (): DraftSection => ({ text: '', sources: [''] });
@@ -26,6 +30,192 @@ function loadDraft(): Draft {
   } catch {
     return emptyDraft();
   }
+}
+
+type ImportProps = {
+  /** Applique l'article au brouillon ; faux quand il n'a donné aucun passage. */
+  onImport: (form: ProArticleForm) => boolean;
+  onAddLink: (url: string, target: LinkTarget) => AddLinkResult;
+  sectionCount: number;
+  hasContent: boolean;
+};
+
+type AddedNote = { target: LinkTarget; added: boolean; full: number[] };
+
+/**
+ * F2 — importer un article par son adresse : ASV lit la page et remplit le titre
+ * et les passages, liens compris. Les liens de l'article rattachés à aucun
+ * paragraphe sont proposés à part : l'auteur choisit où les mettre.
+ */
+function ArticleImport({ onImport, onAddLink, sectionCount, hasContent }: ImportProps) {
+  const { isEnglish } = useLanguage();
+  const t = (fr: string, en: string) => (isEnglish ? en : fr);
+  const [url, setUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState<ProArticleForm | null>(null);
+  const [empty, setEmpty] = useState(false);
+  const [links, setLinks] = useState<ProSourceInput[]>([]);
+  const [targets, setTargets] = useState<Record<string, string>>({});
+  const [added, setAdded] = useState<Record<string, AddedNote>>({});
+
+  const submit = async () => {
+    const address = url.trim();
+    if (!isUrl(address) || loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await proApi.importArticle(address, isEnglish ? 'en' : 'fr');
+      setForm(result);
+      setEmpty(!onImport(result));
+      setLinks(foundLinks(result));
+      setTargets({});
+      setAdded({});
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const add = (link: string) => {
+    const raw = targets[link] ?? 'text';
+    const target: LinkTarget = raw === 'text' ? 'text' : Number(raw);
+    const result = onAddLink(link, target);
+    setAdded((prev) => ({ ...prev, [link]: { target, added: result.added, full: result.full } }));
+  };
+
+  const targetWords = (target: LinkTarget) =>
+    target === 'text' ? t('tout le texte', 'the whole text') : t(`passage ${target + 1}`, `passage ${target + 1}`);
+
+  const warnings = form?.warnings ?? [];
+  const domain = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+
+  return (
+    <div className="card p-5 space-y-3">
+      <div className="flex items-center gap-2">
+        <Download className="w-5 h-5 text-aw-primary" aria-hidden="true" />
+        <h2 className="text-lg">{t('Importer un article publié', 'Import a published article')}</h2>
+      </div>
+      <p className="text-sm text-aw-muted max-w-prose">
+        {t(
+          "Donne l'adresse de ton article : ASV lit la page et remplit le titre et les passages, avec les liens de chaque paragraphe. Tu relis avant de lancer la vérification ; l'import ne compte pas dans ton quota.",
+          'Give the address of your article: ASV reads the page and fills in the title and the passages, with the links of each paragraph. You review before running the check; importing does not count towards your quota.',
+        )}
+      </p>
+      {/* Pas de <form> : ce bloc est déjà dans le formulaire de vérification. */}
+      <div className="flex flex-wrap gap-2">
+        <label htmlFor="pro-import-url" className="sr-only">{t('Adresse de ton article', 'Address of your article')}</label>
+        <input
+          id="pro-import-url"
+          className="field flex-1 min-w-0"
+          type="url"
+          inputMode="url"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }}
+          placeholder={t('Adresse de ton article (https://…)', 'Address of your article (https://…)')}
+        />
+        <button type="button" className="btn-outline btn-sm" disabled={!isUrl(url) || loading} onClick={submit}>
+          {loading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Download className="w-4 h-4" aria-hidden="true" />}
+          {t('Importer', 'Import')}
+        </button>
+      </div>
+      {hasContent && !form && (
+        <p className="text-xs text-aw-muted">{t('L’import remplace le texte ci-dessous.', 'Importing replaces the text below.')}</p>
+      )}
+      {loading && (
+        <p className="text-sm text-aw-muted" role="status">
+          {t('Lecture de la page… cela peut prendre jusqu’à une minute.', 'Reading the page… this can take up to a minute.')}
+        </p>
+      )}
+      {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
+
+      {form && (
+        <div className="space-y-3 text-sm" role="status">
+          {warnings.length > 0 && (
+            <ul className="space-y-1.5">
+              {warnings.map((w) => (
+                <li key={w.code} className="flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-aw-muted" aria-hidden="true" />
+                  {importWarningWords(w, isEnglish ? 'en' : 'fr')}
+                </li>
+              ))}
+            </ul>
+          )}
+          {empty ? (
+            <p className="body-semi">
+              {t(
+                "Aucun passage n'a pu être tiré de cette page. Colle le texte de ton article dans la zone « Coller un article » : ses liens seront gardés.",
+                'No passage could be taken from this page. Paste the text of your article in the “Paste an article” box: its links will be kept.',
+              )}
+            </p>
+          ) : (
+            <p>
+              {t(`${form.sections.length} passage(s) importé(s)`, `${form.sections.length} passage(s) imported`)}
+              {form.publisher_domain ? t(` depuis ${form.publisher_domain}`, ` from ${form.publisher_domain}`) : ''}
+              {t(' : relis-les ci-dessous.', ': review them below.')}
+            </p>
+          )}
+          {!empty && links.length > 0 && (
+            <section aria-labelledby="pro-found-links" className="border-t border-aw pt-3 space-y-2">
+              <h3 id="pro-found-links" className="body-semi">{t("Liens trouvés dans l'article", 'Links found in the article')}</h3>
+              <p className="text-aw-muted">
+                {t(
+                  'Ces liens ne sont rattachés à aucun paragraphe (notes, encadrés, liste de sources). Ajoute ceux qui servent de source à un passage, ou à tout le texte.',
+                  'These links are not attached to any paragraph (notes, boxes, source lists). Add the ones that are a source for a passage, or for the whole text.',
+                )}
+              </p>
+              <ul className="space-y-2">
+                {links.map((link) => {
+                  const note = added[link.url];
+                  return (
+                    <li key={link.url} className="flex flex-wrap items-center gap-2">
+                      <a href={link.url} target="_blank" rel="noopener noreferrer" className="link min-w-0 flex-1 truncate" title={link.url}>
+                        {link.title ? `${link.title} · ` : ''}{domain(link.url)}
+                      </a>
+                      {note?.added ? (
+                        <span className="inline-flex items-center gap-1 text-aw-muted">
+                          <Check className="w-4 h-4" aria-hidden="true" />
+                          {t(`Ajouté à ${targetWords(note.target)}`, `Added to ${targetWords(note.target)}`)}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-2">
+                          <select
+                            className="field py-1.5 text-sm w-auto"
+                            aria-label={t(`Où ajouter ${domain(link.url)}`, `Where to add ${domain(link.url)}`)}
+                            value={targets[link.url] ?? 'text'}
+                            onChange={(e) => setTargets((prev) => ({ ...prev, [link.url]: e.target.value }))}
+                          >
+                            <option value="text">{t('Tout le texte', 'The whole text')}</option>
+                            {Array.from({ length: sectionCount }, (_, i) => (
+                              <option key={i} value={String(i)}>{t(`Passage ${i + 1}`, `Passage ${i + 1}`)}</option>
+                            ))}
+                          </select>
+                          <button type="button" className="btn-outline btn-sm" onClick={() => add(link.url)}>
+                            <Plus className="w-4 h-4" aria-hidden="true" />{t('Ajouter', 'Add')}
+                          </button>
+                        </span>
+                      )}
+                      {note && note.full.length > 0 && (
+                        <p className="w-full text-aw-muted">
+                          {note.added
+                            ? t(`Ajouté aux passages qui avaient de la place ; passage(s) ${note.full.join(', ')} : déjà ${MAX_SOURCES} liens.`,
+                              `Added to the passages with room left; passage(s) ${note.full.join(', ')}: already ${MAX_SOURCES} links.`)
+                            : t(`Déjà ${MAX_SOURCES} liens à cet endroit : retires-en un pour ajouter celui-ci.`,
+                              `Already ${MAX_SOURCES} links there: remove one to add this one.`)}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** Zone de collage : le HTML du presse-papiers garde les liens de chaque paragraphe. */
@@ -188,6 +378,26 @@ function VerifyForm({ access }: { access: ProAccess }) {
       sections: r.sections.map((s) => ({ text: s.text, sources: s.sources.length ? s.sources : [''] })),
     }));
 
+  const applyImported = (form: ProArticleForm) => {
+    const next = draftFromArticle(draft, form);
+    if (!next) return false;
+    setDraft(next);
+    return true;
+  };
+  // Calculé sur le brouillon courant pour dire tout de suite où le lien a pu aller.
+  const addLink = (url: string, target: LinkTarget): AddLinkResult => {
+    const result = addFoundLink(draft, url, target);
+    if (result.added) setDraft(result.draft);
+    return result;
+  };
+  const hasContent = !!draft.title.trim() || draft.sections.some((sec) => sec.text.trim());
+  const intake = (
+    <>
+      <ArticleImport onImport={applyImported} onAddLink={addLink} sectionCount={draft.sections.length} hasContent={hasContent} />
+      <PasteArticle onUse={usePasted} />
+    </>
+  );
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (problems.length || sending) return;
@@ -239,7 +449,7 @@ function VerifyForm({ access }: { access: ProAccess }) {
         </p>
       </div>
 
-      {!startedWithContent && <PasteArticle onUse={usePasted} />}
+      {!startedWithContent && intake}
 
       <div>
         <label htmlFor="pro-title" className="body-semi block mb-2">{t('Titre', 'Title')}</label>
@@ -334,8 +544,8 @@ function VerifyForm({ access }: { access: ProAccess }) {
       )}
 
       {/* Texte déjà là en arrivant (contenu envoyé par l'app ou le Studio, brouillon
-          repris) : on le montre d'abord, « Coller un article » passe en bas. */}
-      {startedWithContent && <PasteArticle onUse={usePasted} />}
+          repris) : on le montre d'abord, « Importer » et « Coller un article » passent en bas. */}
+      {startedWithContent && intake}
 
       <div className="card p-5 space-y-3">
         <p className={`text-sm tabular ${distinct > MAX_DISTINCT_SOURCES ? 'text-red-600' : 'text-aw-muted'}`}>
