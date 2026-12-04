@@ -5,6 +5,7 @@ import type {
 } from './types';
 import type { ProArticleForm } from './articleImport';
 import type { DisputeBody } from './dispute';
+import type { ApiKeyCreateBody, CreatedApiKey, ProApiKey } from './apiKeys';
 
 // ASV Pro — appels à /api/pro. Même client que le Studio (jeton Supabase,
 // renouvellement sur 401) ; les lectures renvoient `{ data }`.
@@ -76,6 +77,15 @@ export const proApi = {
   dispute: (id: string, body: DisputeBody) =>
     studioApi.post<Envelope<{ id: string; reused?: boolean }>>(`/pro/verifications/${encodeURIComponent(id)}/disputes`, body)
       .then((r) => ({ id: r.data.id, reused: r.data.reused === true })),
+
+  /** 5.9 : clés API du compte (formules qui ouvrent l'API). La clé en clair n'est rendue qu'à la création. */
+  apiKeys: {
+    list: () => studioApi.get<Envelope<ProApiKey[]>>('/pro/api-keys').then((r) => r.data),
+    create: (body: ApiKeyCreateBody) => studioApi.post<Envelope<CreatedApiKey>>('/pro/api-keys', body).then((r) => r.data),
+    revoke: (id: string) =>
+      studioApi.delete<{ success: boolean; revoked_at?: string }>(`/pro/api-keys/${encodeURIComponent(id)}`)
+        .then((r) => r.revoked_at ?? new Date().toISOString()),
+  },
 
   checkUrls: (urls: string[]) =>
     studioApi.post<Envelope<UrlCredibility[]>>('/pro/urls', { urls }).then((r) => r.data),
