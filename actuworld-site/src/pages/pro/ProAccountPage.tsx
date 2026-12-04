@@ -7,6 +7,8 @@ import { STUDIO_API_URL } from '../../lib/studio/config';
 import { useStudioSession } from '../../hooks/useStudioSession';
 import type { ProAccess } from '../../lib/pro/types';
 import { planLabel } from '../../lib/pro/plan';
+import { apiKeysAllowed } from '../../lib/pro/apiKeys';
+import { ApiKeysSection } from '../../components/pro/ApiKeysSection';
 
 const CONTACT = 'mailto:contact@actuworld.fr?subject=ASV%20Pro';
 
@@ -102,6 +104,8 @@ function Account({ access }: { access: ProAccess }) {
         </div>
       </div>
       <AppPassword />
+      {/* 5.9 : masqué quand la formule n'ouvre pas l'API (Découverte). */}
+      {apiKeysAllowed(access) && <ApiKeysSection lang={isEnglish ? 'en' : 'fr'} />}
       <div className="card p-6 text-sm text-aw-muted space-y-2">
         <p className="body-semi text-aw-text">{t('Tes textes', 'Your texts')}</p>
         <p>
