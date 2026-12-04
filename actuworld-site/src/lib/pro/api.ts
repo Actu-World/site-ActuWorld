@@ -3,6 +3,7 @@ import type { StudioCheckRequest } from '../studio/proCheck';
 import type {
   ProAccess, ProImportDetail, ProImportSummary, ProInput, ProVerificationDetail, ProVerificationSummary, ReportData, UrlCredibility,
 } from './types';
+import type { ProArticleForm } from './articleImport';
 
 // ASV Pro — appels à /api/pro. Même client que le Studio (jeton Supabase,
 // renouvellement sur 401) ; les lectures renvoient `{ data }`.
@@ -59,6 +60,13 @@ export const proApi = {
         .then((r) => ({ id: r.data.id, reused: r.data.reused === true })),
     remove: (id: string) => studioApi.delete<{ success: boolean }>(`/pro/imports/${encodeURIComponent(id)}`),
   },
+
+  /**
+   * F2 : fait lire un article par son adresse et rend le formulaire prêt à remplir.
+   * Rien n'est enregistré ni compté : seule la vérification lancée ensuite compte.
+   */
+  importArticle: (url: string, locale: 'fr' | 'en') =>
+    studioApi.post<Envelope<ProArticleForm>>('/pro/import-article', { url, locale }).then((r) => r.data),
 
   checkUrls: (urls: string[]) =>
     studioApi.post<Envelope<UrlCredibility[]>>('/pro/urls', { urls }).then((r) => r.data),
