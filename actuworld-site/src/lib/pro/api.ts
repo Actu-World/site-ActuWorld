@@ -88,6 +88,7 @@ export const proApi = {
     revoke: (id: string) =>
       studioApi.delete<{ success: boolean; revoked_at?: string }>(`/pro/api-keys/${encodeURIComponent(id)}`)
         .then((r) => r.revoked_at ?? new Date().toISOString()),
+  },
 
   /** 5.8 : comptes d'équipe (404 tant que l'API ne les a pas ouverts). */
   org: {
