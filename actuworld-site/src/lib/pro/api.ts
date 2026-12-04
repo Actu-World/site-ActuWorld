@@ -4,6 +4,7 @@ import type {
   ProAccess, ProImportDetail, ProImportSummary, ProInput, ProVerificationDetail, ProVerificationSummary, ReportData, UrlCredibility,
 } from './types';
 import type { ProArticleForm } from './articleImport';
+import type { DisputeBody } from './dispute';
 
 // ASV Pro — appels à /api/pro. Même client que le Studio (jeton Supabase,
 // renouvellement sur 401) ; les lectures renvoient `{ data }`.
@@ -67,6 +68,14 @@ export const proApi = {
    */
   importArticle: (url: string, locale: 'fr' | 'en') =>
     studioApi.post<Envelope<ProArticleForm>>('/pro/import-article', { url, locale }).then((r) => r.data),
+
+  /**
+   * H1 : conteste le verdict d'un passage (auteur du rapport, rapport terminé).
+   * `reused` : la même contestation était déjà en attente, rien n'est doublé.
+   */
+  dispute: (id: string, body: DisputeBody) =>
+    studioApi.post<Envelope<{ id: string; reused?: boolean }>>(`/pro/verifications/${encodeURIComponent(id)}/disputes`, body)
+      .then((r) => ({ id: r.data.id, reused: r.data.reused === true })),
 
   checkUrls: (urls: string[]) =>
     studioApi.post<Envelope<UrlCredibility[]>>('/pro/urls', { urls }).then((r) => r.data),
