@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Star, LineChart, Check, ChevronRight, Search, ShieldCheck, Newspaper, GraduationCap, Building2 } from "lucide-react";
@@ -23,16 +24,22 @@ type Plan = {
   cta: string;
   to?: string;
   mailto?: string;
+  /** Formule pas encore ouverte : le clic affiche ce message, puis ouvre le mail (mailto). */
+  notice?: string;
   featured: boolean;
 };
 
 // ASV Pro 4.7 — grille proposée le 17/11/2026 (Docs/asv/ASV-PRO-TARIFS.md) : prix à
 // l'ouverture, bêta gratuite sur invitation tant que CGV et facturation (4.8) ne sont pas prêtes.
+// Siège Rédaction à 20 € (24 € en mensuel) : décision du 6/12/2026.
+const CONTACT_EMAIL = "contact@actuworld.fr";
 const BETA_MAILTO = "mailto:contact@actuworld.fr?subject=ASV%20Pro%20%3A%20demande%20d'acc%C3%A8s%20%C3%A0%20la%20b%C3%AAta";
 const QUOTE_MAILTO = "mailto:contact@actuworld.fr?subject=ASV%20Pro%20%3A%20demande%20de%20devis";
 const EDU_MAILTO = "mailto:contact@actuworld.fr?subject=ASV%20Pro%20%C3%89ducation";
 
 function PlanCard({ p }: { p: Plan }) {
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const mailClass = `w-full ${p.featured ? "btn-primary !bg-[#A8D5BA] !text-[#0F1512] hover:!bg-white dark:!bg-[color:var(--aw-primary)]" : "btn-outline"}`;
   return (
     <motion.div
       variants={fadeInUp}
@@ -66,11 +73,29 @@ function PlanCard({ p }: { p: Plan }) {
       </ul>
 
       <div className="mt-auto">
-        {p.mailto ? (
-          <a
-            href={p.mailto}
-            className={`w-full ${p.featured ? "btn-primary !bg-[#A8D5BA] !text-[#0F1512] hover:!bg-white dark:!bg-[color:var(--aw-primary)]" : "btn-outline"}`}
-          >
+        {p.mailto && p.notice ? (
+          <>
+            <button
+              type="button"
+              className={mailClass}
+              onClick={() => {
+                setNoticeOpen(true);
+                window.location.href = p.mailto!;
+              }}
+            >
+              {p.cta}
+            </button>
+            <div role="status">
+              {noticeOpen && (
+                <p className={`text-sm mt-3 ${p.featured ? "text-white/85 dark:text-aw-muted" : "text-aw-muted"}`}>
+                  {p.notice}{" "}
+                  <a href={p.mailto} className="underline font-semibold">{CONTACT_EMAIL}</a>
+                </p>
+              )}
+            </div>
+          </>
+        ) : p.mailto ? (
+          <a href={p.mailto} className={mailClass}>
             {p.cta}
           </a>
         ) : (
@@ -86,6 +111,11 @@ function PlanCard({ p }: { p: Plan }) {
 export default function PricingPage() {
   const { isEnglish } = useLanguage();
   const t = (fr: string, en: string) => (isEnglish ? en : fr);
+
+  const pendingNotice = t(
+    "Cette formule est en cours de finalisation. Écris-nous pour un accès à la bêta ou pour toute question :",
+    "This plan is being finalised. Write to us for beta access or with any question:"
+  );
 
   const appPlans: Plan[] = [
     {
@@ -148,13 +178,14 @@ export default function PricingPage() {
       ],
       cta: t("Demander un accès", "Request access"),
       mailto: BETA_MAILTO,
+      notice: pendingNotice,
       featured: true,
     },
     {
       icon: Newspaper,
       title: t("Rédaction", "Newsroom"),
-      price: t("15 €", "€15"),
-      priceNote: t("par siège et par mois en annuel (18 € en mensuel), dès 3 sièges", "per seat per month, billed yearly (€18 monthly), from 3 seats"),
+      price: t("20 €", "€20"),
+      priceNote: t("par siège et par mois en annuel (24 € en mensuel), dès 3 sièges", "per seat per month, billed yearly (€24 monthly), from 3 seats"),
       desc: t("Presse, médias, services communication", "Press, media, comms teams"),
       points: [
         t("150 rapports par siège et par mois, mis en commun", "150 reports per seat per month, pooled"),
@@ -163,6 +194,7 @@ export default function PricingPage() {
       ],
       cta: t("Demander un accès", "Request access"),
       mailto: BETA_MAILTO,
+      notice: pendingNotice,
       featured: false,
     },
     {
@@ -213,7 +245,7 @@ export default function PricingPage() {
     <PageWrapper className="min-h-screen bg-aw-bg text-aw-text">
       <PageMeta
         title={t("Tarifs : l'app gratuite, ASV Pro pour les pros de l'info", "Pricing: a free app, ASV Pro for information professionals")}
-        description={t("Lire et publier sur ActuWorld est gratuit. ASV Pro vérifie un texte contre ses sources : Découverte gratuite, Pro 19 €/mois, Rédaction dès 15 € par siège, gratuit pour les enseignants.", "Reading and publishing on ActuWorld is free. ASV Pro checks a text against its sources: free Discovery, Pro €19/month, Newsroom from €15 per seat, free for teachers.")}
+        description={t("Lire et publier sur ActuWorld est gratuit. ASV Pro vérifie un texte contre ses sources : Découverte gratuite, Pro 19 €/mois, Rédaction dès 20 € par siège, gratuit pour les enseignants.", "Reading and publishing on ActuWorld is free. ASV Pro checks a text against its sources: free Discovery, Pro €19/month, Newsroom from €20 per seat, free for teachers.")}
         path="/pricing"
       />
 
