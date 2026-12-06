@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { CalendarClock, CheckCircle2, ImageOff, Images, Lock, MapPin, Newspaper, Pencil, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlarmClock, CalendarClock, CheckCircle2, ImageOff, Images, Lock, MapPin, Newspaper, Pencil, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Section } from '../../components/Section';
 import { PageMeta } from '../../components/PageMeta';
 import { PostPreview } from '../../components/studio/PostPreview';
 import { ArticlePreview } from '../../components/studio/ArticlePreview';
 import { RedactionCalendar } from '../../components/studio/RedactionCalendar';
 import { EditPanel } from '../../components/studio/inlineEdit';
+import { ScheduleControl } from '../../components/studio/ScheduleControl';
 import { InlineEditContext, type EditDraft, type InlineEditApi } from '../../components/studio/inlineEditContext';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useStudioSession } from '../../hooks/useStudioSession';
@@ -164,6 +165,16 @@ function ItemCard({ item, onOpen }: { item: PlanItem; onOpen: () => void }) {
           <p className={`inline-flex items-center gap-1 text-xs font-semibold ${item.published ? 'text-emerald-700 dark:text-emerald-400' : 'text-aw-text'}`}>
             {item.published ? <CheckCircle2 className="w-3 h-3" /> : <CalendarClock className="w-3 h-3" />}
             {item.published ? t('Publié le', 'Published') : t('Sortie', 'Out')} {formatShort(when, isEnglish, !!item.published || d.scheduled_time !== false)}
+          </p>
+        )}
+        {!item.published && item.publish_state === 'scheduled' && item.publish_at && (
+          <p className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+            <AlarmClock className="w-3 h-3" /> {t('Programmé', 'Scheduled')} {formatShort(item.publish_at, isEnglish)}
+          </p>
+        )}
+        {!item.published && item.publish_state === 'failed' && (
+          <p className="inline-flex items-center gap-1 text-xs font-bold text-red-600" title={item.publish_error ?? ''}>
+            <AlarmClock className="w-3 h-3" /> {t('Publication programmée échouée', 'Scheduled publishing failed')}
           </p>
         )}
         <div className="mt-auto pt-1 flex items-center justify-between gap-2">
@@ -601,6 +612,17 @@ export default function StudioRedactionPage() {
             </span>
           )}
           </>)}
+          {canEdit && (
+            <ScheduleControl
+              item={openItem}
+              isEnglish={isEnglish}
+              onChange={(patch) => setItems((prev) => {
+                const next = prev.map((it) => (it.id === openItem.id ? { ...it, ...patch } : it));
+                if (userId) writeEditorialPlanCache(userId, { accounts, items: next, canEdit });
+                return next;
+              })}
+            />
+          )}
           {!openItem.published && (
             <button
               type="button"

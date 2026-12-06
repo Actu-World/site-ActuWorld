@@ -59,7 +59,14 @@ export type PlanItem = {
   /** Dépêche ou article du même titre publié par le compte (détecté par l'API). */
   published?: { id: string; at: string } | null;
   updated_at: string;
+  /** Publication programmée : l'API publie le contenu à cette heure, au nom du compte. */
+  publish_at?: string | null;
+  publish_state?: PublishState | null;
+  publish_error?: string | null;
+  published_ref?: string | null;
 };
+
+export type PublishState = 'scheduled' | 'publishing' | 'published' | 'failed';
 
 export type PlanEditEntry = { value: string; at: string; by: string };
 /** Chemins : title | dek | cover_credit | cards.<i>.<champ> | blocks.<i>.<champ> */
@@ -102,6 +109,37 @@ export function invalidateEditorialPlanCache(): void {
 /** Enregistre (ou annule avec value = null) la retouche d'un champ. */
 export function saveEditorialEdit(id: string, path: string, value: string | null): Promise<{ edits: PlanEdits | null }> {
   return studioApi.patch(`/studio/redaction/items/${encodeURIComponent(id)}/edits`, { path, value });
+}
+
+/** Programme la publication (instant ISO) ; l'API publie seule à l'heure dite. */
+export function scheduleEditorialItem(id: string, publishAt: string): Promise<{ publish_at: string; publish_state: PublishState }> {
+  return studioApi.post(`/studio/redaction/items/${encodeURIComponent(id)}/schedule`, { publish_at: publishAt });
+}
+
+/** Annule une programmation (ou efface un échec). */
+export function unscheduleEditorialItem(id: string): Promise<unknown> {
+  return studioApi.delete(`/studio/redaction/items/${encodeURIComponent(id)}/schedule`);
+}
+
+const PARIS_PARTS = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+});
+
+/** Instant ISO -> « 2026-12-07T17:30 » en heure de Paris (valeur d'un input datetime-local). */
+export function isoToParisInput(iso: string): string {
+  const p = Object.fromEntries(PARIS_PARTS.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${String(+p.hour % 24).padStart(2, '0')}:${p.minute}`;
+}
+
+/** « 2026-12-07T17:30 » lu en heure de Paris -> instant ISO. */
+export function parisInputToIso(local: string): string {
+  const [d, time = '00:00'] = local.split('T');
+  const [y, m, day] = d.split('-').map(Number);
+  const [hh, mm] = time.split(':').map(Number);
+  const guess = Date.UTC(y, m - 1, day, hh, mm);
+  const p = Object.fromEntries(PARIS_PARTS.formatToParts(new Date(guess)).map((x) => [x.type, x.value]));
+  const asParis = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
+  return new Date(guess - (asParis - guess)).toISOString();
 }
 
 /** Limites de l'app par champ retouchable (cf. CONSIGNES-REDACTION.md). */

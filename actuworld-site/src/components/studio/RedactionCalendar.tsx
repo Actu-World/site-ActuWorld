@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CalendarClock, CheckCircle2, ImageOff, MapPin } from 'lucide-react';
+import { AlarmClock, AlertTriangle, CalendarClock, CheckCircle2, ImageOff, MapPin } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { journalImageUrl } from '../../lib/studio/images';
 import {
@@ -74,6 +74,29 @@ function StateBadge({ item, state, now }: { item: PlanItem; state: State; now: n
   return null;
 }
 
+/** Publication programmée (l'API publie seule) ou programmation échouée. */
+function ScheduledBadge({ item }: { item: PlanItem }) {
+  const { isEnglish } = useLanguage();
+  const t = (fr: string, en: string) => (isEnglish ? en : fr);
+  if (item.published) return null;
+  const base = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap';
+  if (item.publish_state === 'scheduled' && item.publish_at) {
+    return (
+      <span className={`${base} bg-emerald-600 text-white`} title={t("Publiée automatiquement par l'API", 'Published automatically by the API')}>
+        <AlarmClock className="w-3 h-3" /> {t('Programmé', 'Scheduled')} {formatShort(item.publish_at, isEnglish)}
+      </span>
+    );
+  }
+  if (item.publish_state === 'failed') {
+    return (
+      <span className={`${base} bg-red-600 text-white`} title={item.publish_error ?? ''}>
+        <AlarmClock className="w-3 h-3" /> {t('Programmation échouée', 'Scheduling failed')}
+      </span>
+    );
+  }
+  return null;
+}
+
 function Thumb({ item }: { item: PlanItem }) {
   const d = item.data;
   const src = item.kind === 'post' ? d.images?.[0]?.image_url : d.cover_path ? journalImageUrl(d.cover_path) : null;
@@ -142,6 +165,7 @@ function Row({ item, account, state, now, onOpen }: {
       </div>
       <div className="hidden sm:flex flex-col items-end gap-1 shrink-0">
         <StateBadge item={item} state={state} now={now} />
+        <ScheduledBadge item={item} />
         <span className="font-mono text-[10.5px] text-aw-muted">{item.id}</span>
       </div>
       <div className="sm:hidden shrink-0"><StateBadge item={item} state={state} now={now} /></div>
