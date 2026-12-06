@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Star, LineChart, Check, ChevronRight, Search, ShieldCheck, Newspaper, GraduationCap, Building2 } from "lucide-react";
+import { Star, LineChart, Check, ChevronRight, Search, ShieldCheck, Newspaper, GraduationCap, Building2, Clock } from "lucide-react";
 import { Section } from "../components/Section";
 import { H2 } from "../components/H2";
 import { PageMeta } from "../components/PageMeta";
+import { StudioDialog } from "../components/studio/StudioDialog";
 import { useLanguage } from "../i18n/LanguageContext";
 import {
   PageWrapper,
@@ -24,8 +25,9 @@ type Plan = {
   cta: string;
   to?: string;
   mailto?: string;
-  /** Formule pas encore ouverte : le clic affiche ce message, puis ouvre le mail (mailto). */
-  notice?: string;
+  /** Formule pas encore ouverte : le clic ouvre une fenêtre avec ce message et un bouton
+   *  « Nous contacter » qui ouvre le mail (mailto). */
+  notice?: { title: string; body: string; contact: string; close: string };
   featured: boolean;
 };
 
@@ -75,24 +77,31 @@ function PlanCard({ p }: { p: Plan }) {
       <div className="mt-auto">
         {p.mailto && p.notice ? (
           <>
-            <button
-              type="button"
-              className={mailClass}
-              onClick={() => {
-                setNoticeOpen(true);
-                window.location.href = p.mailto!;
-              }}
-            >
+            <button type="button" className={mailClass} onClick={() => setNoticeOpen(true)}>
               {p.cta}
             </button>
-            <div role="status">
-              {noticeOpen && (
-                <p className={`text-sm mt-3 ${p.featured ? "text-white/85 dark:text-aw-muted" : "text-aw-muted"}`}>
-                  {p.notice}{" "}
-                  <a href={p.mailto} className="underline font-semibold">{CONTACT_EMAIL}</a>
-                </p>
-              )}
-            </div>
+            <StudioDialog
+              open={noticeOpen}
+              onClose={() => setNoticeOpen(false)}
+              icon={Clock}
+              title={p.notice.title}
+              description={
+                <>
+                  {p.notice.body}
+                  <span className="block mt-2 font-semibold text-aw-text">{CONTACT_EMAIL}</span>
+                </>
+              }
+              actions={
+                <>
+                  <a href={p.mailto} className="btn-primary w-full" onClick={() => setNoticeOpen(false)}>
+                    {p.notice.contact}
+                  </a>
+                  <button type="button" className="btn-outline w-full" onClick={() => setNoticeOpen(false)}>
+                    {p.notice.close}
+                  </button>
+                </>
+              }
+            />
           </>
         ) : p.mailto ? (
           <a href={p.mailto} className={mailClass}>
@@ -112,10 +121,15 @@ export default function PricingPage() {
   const { isEnglish } = useLanguage();
   const t = (fr: string, en: string) => (isEnglish ? en : fr);
 
-  const pendingNotice = t(
-    "Cette formule est en cours de finalisation. Écris-nous pour un accès à la bêta ou pour toute question :",
-    "This plan is being finalised. Write to us for beta access or with any question:"
-  );
+  const pendingNotice = {
+    title: t("Formule en cours de finalisation", "Plan being finalised"),
+    body: t(
+      "Cette formule n'est pas encore ouverte. Écris-nous pour un accès à la bêta ou pour toute question :",
+      "This plan isn't open yet. Write to us for beta access or with any question:"
+    ),
+    contact: t("Nous contacter", "Contact us"),
+    close: t("Fermer", "Close"),
+  };
 
   const appPlans: Plan[] = [
     {
