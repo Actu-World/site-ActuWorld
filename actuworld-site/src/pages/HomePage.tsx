@@ -318,7 +318,15 @@ export default function HomePage() {
                 width={114}
                 height={191}
                 loading="lazy"
-                className="h-12 w-auto object-contain dark:brightness-0 dark:invert"
+                className="h-12 w-auto object-contain dark:hidden"
+              />
+              <img
+                src="/partners/ccee-la-reunion-dark.png"
+                alt="CCEE La Réunion"
+                width={114}
+                height={191}
+                loading="lazy"
+                className="hidden dark:block h-12 w-auto object-contain"
               />
             </a>
           </div>
