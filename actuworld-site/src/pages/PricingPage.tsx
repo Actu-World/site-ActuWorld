@@ -31,7 +31,7 @@ type Plan = {
   featured: boolean;
 };
 
-// ASV Pro 4.7 — grille proposée le 17/11/2026 (Docs/asv/ASV-PRO-TARIFS.md) : prix à
+// ASV Pro 4.7 — prix en vigueur : Docs/asv/ASV-PRO-TARIFS.md (grille proposée le 17/11/2026). Prix à
 // l'ouverture, bêta gratuite sur invitation tant que CGV et facturation (4.8) ne sont pas prêtes.
 // Siège Rédaction à 20 € (24 € en mensuel) : décision du 6/12/2026.
 const CONTACT_EMAIL = "contact@actuworld.fr";
