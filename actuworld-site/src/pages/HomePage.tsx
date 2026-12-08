@@ -306,6 +306,21 @@ export default function HomePage() {
             >
               <EpitechLogo className="h-7 w-auto" />
             </a>
+            <a
+              href="https://ccee.re"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center rounded-lg bg-[var(--aw-surface)] px-4 py-0.5 transition-[background-color,box-shadow] duration-300 hover:shadow-[var(--aw-shadow-sm)]"
+            >
+              <img
+                src="/partners/ccee-la-reunion.png"
+                alt="CCEE La Réunion"
+                width={114}
+                height={191}
+                loading="lazy"
+                className="h-12 w-auto object-contain dark:brightness-0 dark:invert"
+              />
+            </a>
           </div>
           <Link to="/partenaires" className="btn-link text-[15px]">
             {t("Devenir partenaire", "Become a partner")}
