@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlarmClock, AlertTriangle, CalendarClock, CheckCircle2, ImageOff, MapPin } from 'lucide-react';
+import { AlarmClock, AlertTriangle, CalendarClock, CheckCircle2, ChevronDown, ImageOff, MapPin, Send } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { journalImageUrl } from '../../lib/studio/images';
 import {
@@ -14,6 +14,8 @@ import {
 
 const ARTICLE_ACCENT = '#0EA5E9';
 const TICK_MS = 60_000;
+const POOL_OPEN_KEY = 'studio-redaction-pool-open';
+const POOL_THUMBS = 5;
 
 type Show = 'upcoming' | 'published' | 'all';
 type State = 'published' | 'late' | 'next' | 'upcoming' | 'undated';
@@ -180,6 +182,13 @@ export function RedactionCalendar({ items, accounts, onOpen }: {
   const t = (fr: string, en: string) => (isEnglish ? en : fr);
   const [show, setShow] = useState<Show>('upcoming');
   const [now, setNow] = useState(() => Date.now());
+  const [poolOpen, setPoolOpen] = useState(() => {
+    try { return window.localStorage.getItem(POOL_OPEN_KEY) === '1'; } catch { return false; }
+  });
+  const togglePool = () => setPoolOpen((open) => {
+    try { window.localStorage.setItem(POOL_OPEN_KEY, open ? '0' : '1'); } catch { /* stockage indisponible */ }
+    return !open;
+  });
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), TICK_MS);
@@ -195,9 +204,9 @@ export function RedactionCalendar({ items, accounts, onOpen }: {
   const tomorrow = dayKey(now + 86_400_000);
 
   const shown = sorted.filter((it) => (show === 'all' ? true : show === 'published' ? !!it.published : !it.published));
-  // Dépêches prêtes sans date : en tête tant qu'elles ne sont pas publiées ;
-  // une fois publiées, elles rejoignent le jour de leur publication.
-  const toPublish = shown.filter((it) => it.data.to_publish && !it.published);
+  // Dépêches prêtes sans date : repliées tout en haut tant qu'elles ne sont pas
+  // publiées ; une fois publiées, elles rejoignent le jour de leur publication.
+  const toPublish = sorted.filter((it) => it.data.to_publish && !it.published);
   const dayOf = (it: PlanItem) => {
     if (it.data.to_publish && it.published) return dayKey(it.published.at);
     return it.data.scheduled_at ? dayKey(it.data.scheduled_at) : '';
@@ -215,6 +224,53 @@ export function RedactionCalendar({ items, accounts, onOpen }: {
 
   return (
     <div className="flex flex-col gap-6">
+      {toPublish.length > 0 && (
+        <section className="rounded-2xl bg-aw-surface">
+          <button
+            type="button"
+            onClick={togglePool}
+            aria-expanded={poolOpen}
+            aria-controls="redaction-pool"
+            className="w-full flex items-center gap-3 px-4 py-3 text-left rounded-2xl hover:ring-2 hover:ring-aw-primary/50 focus-visible:ring-2 focus-visible:ring-aw-primary"
+          >
+            <Send className="w-4 h-4 shrink-0 text-aw-primary" />
+            <span className="min-w-0 flex-1">
+              <span className="font-bold" style={{ fontFamily: '"Platypi", Georgia, serif' }}>
+                {t('Dépêches à publier', 'Dispatches to publish')}
+              </span>
+              <span className="ml-2 px-1.5 py-px rounded-md text-xs font-bold tabular-nums bg-aw-primary text-on-primary">
+                {toPublish.length}
+              </span>
+              <span className="hidden sm:inline ml-2 text-xs text-aw-muted">
+                {t('prêtes, sans heure', 'ready, no time set')}
+              </span>
+            </span>
+            {!poolOpen && (
+              <span className="hidden sm:flex -space-x-3" aria-hidden="true">
+                {toPublish.slice(0, POOL_THUMBS).map((it) => (
+                  <span key={it.id} className="ring-2 ring-[var(--aw-surface)] rounded-lg"><Thumb item={it} /></span>
+                ))}
+              </span>
+            )}
+            <ChevronDown className={`w-4 h-4 shrink-0 text-aw-muted transition-transform ${poolOpen ? 'rotate-180' : ''}`} />
+          </button>
+          {poolOpen && (
+            <div id="redaction-pool" className="flex flex-col gap-2 px-3 pb-3">
+              {toPublish.map((it) => (
+                <Row
+                  key={it.id}
+                  item={it}
+                  account={accountById.get(it.account_id)}
+                  state="undated"
+                  now={now}
+                  onOpen={() => onOpen(it.id)}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       <div className="grid gap-4 md:grid-cols-[1fr_auto]">
         {next ? (
           <button
@@ -282,29 +338,6 @@ export function RedactionCalendar({ items, accounts, onOpen }: {
         <p className="text-aw-muted">
           {show === 'published' ? t('Rien de publié pour l’instant.', 'Nothing published yet.') : t('Tout est publié.', 'Everything is published.')}
         </p>
-      )}
-
-      {toPublish.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pb-2 border-b border-aw">
-            <h2 className="text-lg font-bold" style={{ fontFamily: '"Platypi", Georgia, serif' }}>
-              {t('Dépêches à publier', 'Dispatches to publish')}
-            </h2>
-            <span className="text-xs text-aw-muted">
-              {t('Prêtes, sans heure : à publier quand on veut', 'Ready, no time set: publish whenever')}
-            </span>
-          </div>
-          {toPublish.map((it) => (
-            <Row
-              key={it.id}
-              item={it}
-              account={accountById.get(it.account_id)}
-              state="undated"
-              now={now}
-              onOpen={() => onOpen(it.id)}
-            />
-          ))}
-        </section>
       )}
 
       {[...days.entries()].sort(([a], [b]) => (a === b ? 0 : !a ? 1 : !b ? -1 : a.localeCompare(b))).map(([key, list]) => {
