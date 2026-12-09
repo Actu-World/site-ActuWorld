@@ -44,6 +44,8 @@ export type PlanItemData = {
   scheduled_time?: boolean;
   /** À relire la veille : l'info peut bouger. */
   check_note?: string | null;
+  /** Dépêche prête, sans date : section « Dépêches à publier », publiée quand on veut. */
+  to_publish?: boolean;
 };
 
 export type PlanItem = {

@@ -167,6 +167,11 @@ function ItemCard({ item, onOpen }: { item: PlanItem; onOpen: () => void }) {
             {item.published ? t('Publié le', 'Published') : t('Sortie', 'Out')} {formatShort(when, isEnglish, !!item.published || d.scheduled_time !== false)}
           </p>
         )}
+        {!when && d.to_publish && (
+          <p className="inline-flex items-center gap-1 text-xs font-semibold text-aw-primary">
+            <CalendarClock className="w-3 h-3" /> {t('À publier', 'To publish')}
+          </p>
+        )}
         {!item.published && item.publish_state === 'scheduled' && item.publish_at && (
           <p className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
             <AlarmClock className="w-3 h-3" /> {t('Programmé', 'Scheduled')} {formatShort(item.publish_at, isEnglish)}

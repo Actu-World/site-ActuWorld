@@ -195,13 +195,21 @@ export function RedactionCalendar({ items, accounts, onOpen }: {
   const tomorrow = dayKey(now + 86_400_000);
 
   const shown = sorted.filter((it) => (show === 'all' ? true : show === 'published' ? !!it.published : !it.published));
+  // Dépêches prêtes sans date : en tête tant qu'elles ne sont pas publiées ;
+  // une fois publiées, elles rejoignent le jour de leur publication.
+  const toPublish = shown.filter((it) => it.data.to_publish && !it.published);
+  const dayOf = (it: PlanItem) => {
+    if (it.data.to_publish && it.published) return dayKey(it.published.at);
+    return it.data.scheduled_at ? dayKey(it.data.scheduled_at) : '';
+  };
   const days = new Map<string, PlanItem[]>();
   for (const it of shown) {
-    const key = it.data.scheduled_at ? dayKey(it.data.scheduled_at) : '';
+    if (it.data.to_publish && !it.published) continue;
+    const key = dayOf(it);
     days.set(key, [...(days.get(key) ?? []), it]);
   }
   const counts = (key: string) => {
-    const all = sorted.filter((it) => (it.data.scheduled_at ? dayKey(it.data.scheduled_at) : '') === key);
+    const all = sorted.filter((it) => dayOf(it) === key && !(it.data.to_publish && !it.published));
     return { total: all.length, published: all.filter((it) => it.published).length };
   };
 
@@ -276,7 +284,30 @@ export function RedactionCalendar({ items, accounts, onOpen }: {
         </p>
       )}
 
-      {[...days.entries()].map(([key, list]) => {
+      {toPublish.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pb-2 border-b border-aw">
+            <h2 className="text-lg font-bold" style={{ fontFamily: '"Platypi", Georgia, serif' }}>
+              {t('Dépêches à publier', 'Dispatches to publish')}
+            </h2>
+            <span className="text-xs text-aw-muted">
+              {t('Prêtes, sans heure : à publier quand on veut', 'Ready, no time set: publish whenever')}
+            </span>
+          </div>
+          {toPublish.map((it) => (
+            <Row
+              key={it.id}
+              item={it}
+              account={accountById.get(it.account_id)}
+              state="undated"
+              now={now}
+              onOpen={() => onOpen(it.id)}
+            />
+          ))}
+        </section>
+      )}
+
+      {[...days.entries()].sort(([a], [b]) => (a === b ? 0 : !a ? 1 : !b ? -1 : a.localeCompare(b))).map(([key, list]) => {
         const c = key ? counts(key) : null;
         return (
           <section key={key || 'undated'} className="flex flex-col gap-2">
