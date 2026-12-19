@@ -141,3 +141,36 @@ export function articleDescription(article: Pick<PublicArticle, 'dek' | 'blocks'
   const cut = raw.slice(0, 160);
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 }
+
+/** Image agrandissable d'un article (visionneuse) : couverture puis images du texte. */
+export type ArticleImage = {
+  /** `cover` ou index du bloc dans `blocks`. */
+  key: 'cover' | number;
+  src: string;
+  caption: string | null;
+  credit: { credit_kind?: string | null; credit?: string | null; credit_url?: string | null };
+};
+
+/** Images de l'article dans l'ordre de lecture, pour passer de l'une à l'autre. */
+export function collectArticleImages(article: Pick<PublicArticle, 'cover_image_url' | 'cover_credit_kind' | 'cover_credit' | 'cover_credit_url' | 'blocks'>): ArticleImage[] {
+  const images: ArticleImage[] = [];
+  if (article.cover_image_url) {
+    images.push({
+      key: 'cover',
+      src: article.cover_image_url,
+      caption: null,
+      credit: { credit_kind: article.cover_credit_kind, credit: article.cover_credit, credit_url: article.cover_credit_url },
+    });
+  }
+  article.blocks.forEach((block, index) => {
+    if ((block.type === 'image' || block.type === 'image_text') && block.image_url) {
+      images.push({
+        key: index,
+        src: block.image_url,
+        caption: block.caption?.trim() || null,
+        credit: { credit_kind: block.credit_kind, credit: block.credit, credit_url: block.credit_url },
+      });
+    }
+  });
+  return images;
+}

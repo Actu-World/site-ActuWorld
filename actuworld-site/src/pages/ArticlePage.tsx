@@ -5,7 +5,8 @@ import { PageMeta } from '../components/PageMeta';
 import { JsonLd } from '../components/JsonLd';
 import { PageWrapper } from '../components/animations';
 import { useLanguage } from '../i18n/LanguageContext';
-import { ArticleBody, ImageCredit } from '../components/articles/ArticleBody';
+import { ArticleBody, ImageCredit, ZoomableImage } from '../components/articles/ArticleBody';
+import { ImageLightbox } from '../components/articles/ImageLightbox';
 import { ArticleKicker, ArticleTile, AsvChip } from '../components/articles/ArticleCards';
 import { resolveAvatarUrl, initialsFromName } from '../lib/studio/images';
 import { hostFromUrl } from '../lib/studio/journal';
@@ -14,7 +15,7 @@ import { detectMobilePlatform } from '../lib/stores';
 import { OpenInAppButton, OpenInAppQr } from '../components/OpenInApp';
 import {
   ArticleNotFoundError, articleDescription, articleIdFromParam, articlePath, authorName,
-  fetchArticle, formatArticleDate, themeLabel, type PublicArticle,
+  collectArticleImages, fetchArticle, formatArticleDate, themeLabel, type PublicArticle,
 } from '../lib/articles';
 
 /** Note ASV sur 10 (une décimale au plus), ou null. */
@@ -32,6 +33,8 @@ export default function ArticlePage() {
 
   const [article, setArticle] = useState<PublicArticle | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'notfound' | 'error'>(id ? 'loading' : 'notfound');
+  /** Image ouverte dans la visionneuse (index dans `images`), ou null. */
+  const [zoomed, setZoomed] = useState<number | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -101,6 +104,11 @@ export default function ArticlePage() {
   const publisher = score(article.asv.publisher_score);
   // Téléphone : bouton qui ouvre l'app. Ordinateur : QR code (aucune app à ouvrir).
   const isMobile = detectMobilePlatform() !== null;
+  const images = collectArticleImages(article);
+  const openImage = (key: 'cover' | number) => {
+    const i = images.findIndex((img) => img.key === key);
+    if (i >= 0) setZoomed(i);
+  };
 
   return (
     <PageWrapper className="bg-aw-bg text-aw-text">
@@ -187,13 +195,15 @@ export default function ArticlePage() {
 
         {article.cover_image_url && (
           <figure className="max-w-5xl mx-auto container-px mt-10">
-            <img
-              src={article.cover_image_url}
-              alt=""
-              width={1600}
-              height={1067}
-              className="w-full aspect-[3/2] object-cover rounded-[20px] border border-aw"
-            />
+            <ZoomableImage onOpen={() => openImage('cover')} label={t("Agrandir l'image", 'Enlarge image')} className="rounded-[20px]">
+              <img
+                src={article.cover_image_url}
+                alt=""
+                width={1600}
+                height={1067}
+                className="w-full aspect-[3/2] object-cover rounded-[20px] border border-aw"
+              />
+            </ZoomableImage>
             <ImageCredit
               credit={{ credit_kind: article.cover_credit_kind, credit: article.cover_credit, credit_url: article.cover_credit_url }}
               authorHandle={handle}
@@ -204,7 +214,7 @@ export default function ArticlePage() {
         )}
 
         <div className="max-w-[68ch] mx-auto container-px mt-10 md:mt-14">
-          <ArticleBody blocks={article.blocks} authorHandle={handle} isEnglish={isEnglish} />
+          <ArticleBody blocks={article.blocks} authorHandle={handle} isEnglish={isEnglish} onImageClick={openImage} />
 
           {article.sources.length > 0 && (
             <section className="mt-14 pt-8 border-t border-aw" aria-labelledby="sources-title">
@@ -308,6 +318,17 @@ export default function ArticlePage() {
           </section>
         )}
       </article>
+
+      {zoomed !== null && (
+        <ImageLightbox
+          images={images}
+          index={zoomed}
+          onIndex={setZoomed}
+          onClose={() => setZoomed(null)}
+          authorHandle={handle}
+          isEnglish={isEnglish}
+        />
+      )}
     </PageWrapper>
   );
 }
