@@ -41,6 +41,7 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     { href: '/app', label: t("L'app", 'The app') },
+    { href: '/articles', label: t('Articles', 'Articles') },
     { href: '/reco-src', label: 'ASV' },
     { href: '/pro', label: 'ASV Pro' },
     { href: '/faq', label: 'FAQ' },
@@ -50,13 +51,14 @@ export const Navbar: React.FC = () => {
 
   // Sur mobile, le menu a la place d'afficher aussi les pages secondaires
   const mobileLinks = [
-    ...navLinks.slice(0, 3),
+    ...navLinks.slice(0, 4),
     { href: '/about', label: t('À propos', 'About') },
-    ...navLinks.slice(3),
+    ...navLinks.slice(4),
     { href: '/press', label: t('Presse', 'Press') },
   ];
 
-  const isActive = (path: string) => location.pathname === path;
+  // /articles reste actif sur la page d'un article (/articles/…).
+  const isActive = (path: string) => location.pathname === path || (path === '/articles' && location.pathname.startsWith('/articles/'));
   const themeLabel = theme === 'dark' ? t('Passer en mode clair', 'Switch to light mode') : t('Passer en mode sombre', 'Switch to dark mode');
 
   return (

@@ -27,6 +27,8 @@ const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
 const EditorialGuidelinesPage = lazy(() => import('./pages/EditorialGuidelinesPage'));
 const OpenInAppPage = lazy(() => import('./pages/OpenInAppPage'));
 const DownloadPage = lazy(() => import('./pages/DownloadPage'));
+const ArticlesPage = lazy(() => import('./pages/ArticlesPage'));
+const ArticlePage = lazy(() => import('./pages/ArticlePage'));
 const AsvExtensionLegalPage = lazy(() => import('./pages/AsvExtensionLegalPage'));
 const ProLoginPage = lazy(() => import('./pages/pro/ProLoginPage'));
 const ProVerifyPage = lazy(() => import('./pages/pro/ProVerifyPage'));
@@ -116,6 +118,8 @@ export default function App() {
             <Route path="/telecharger" element={<DownloadPage />} />
             <Route path="/download" element={<DownloadPage />} />
             {/* Atterrissage des liens partagés depuis l'app (deep links actuworld.fr). */}
+            <Route path="/articles" element={<ArticlesPage />} />
+            <Route path="/articles/:slugId" element={<ArticlePage />} />
             <Route path="/post/:id" element={<OpenInAppPage kind="post" />} />
             <Route path="/journal/:id" element={<OpenInAppPage kind="journal" />} />
             <Route path="/messages/:id" element={<OpenInAppPage kind="messages" />} />

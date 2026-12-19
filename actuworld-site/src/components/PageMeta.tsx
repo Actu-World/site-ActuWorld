@@ -9,10 +9,15 @@ interface PageMetaProps {
   noindex?: boolean;
   /** Texte complet de l'onglet, à la place de « titre | ActuWorld » (ex. accueil). */
   tabTitle?: string;
+  /** og:type : `article` pour les pages d'article, `website` sinon. */
+  type?: 'website' | 'article';
 }
 
-export function PageMeta({ title, description, path, image = '/og-image.png?v=2', noindex = false, tabTitle }: PageMetaProps) {
+export function PageMeta({ title, description, path, image = '/og-image.png?v=2', noindex = false, tabTitle, type = 'website' }: PageMetaProps) {
   useEffect(() => {
+    // Image locale (/og-image.png) ou URL complète (couverture d'un article).
+    const imageUrl = /^https?:\/\//i.test(image) ? image : `https://www.actuworld.fr${image}`;
+
     // Update title
     document.title = tabTitle ?? `${title} | ActuWorld`;
 
@@ -26,14 +31,14 @@ export function PageMeta({ title, description, path, image = '/og-image.png?v=2'
     updateOrCreateMetaTag('property', 'og:title', title);
     updateOrCreateMetaTag('property', 'og:description', description);
     updateOrCreateMetaTag('property', 'og:url', `https://www.actuworld.fr${path}`);
-    updateOrCreateMetaTag('property', 'og:image', `https://www.actuworld.fr${image}`);
-    updateOrCreateMetaTag('property', 'og:type', 'website');
+    updateOrCreateMetaTag('property', 'og:image', imageUrl);
+    updateOrCreateMetaTag('property', 'og:type', type);
 
     // Update Twitter tags
     updateOrCreateMetaTag('name', 'twitter:card', 'summary_large_image');
     updateOrCreateMetaTag('name', 'twitter:title', title);
     updateOrCreateMetaTag('name', 'twitter:description', description);
-    updateOrCreateMetaTag('name', 'twitter:image', `https://www.actuworld.fr${image}`);
+    updateOrCreateMetaTag('name', 'twitter:image', imageUrl);
 
     // /studio* : outil privé (connexion + éditeur), à exclure des moteurs.
     // On émet un robots noindex et AUCUN canonical pour ces pages ; hors
@@ -69,7 +74,7 @@ export function PageMeta({ title, description, path, image = '/og-image.png?v=2'
       document.dispatchEvent(new Event('prerender-ready'));
     });
     return () => cancelAnimationFrame(raf);
-  }, [title, description, path, image, noindex, tabTitle]);
+  }, [title, description, path, image, noindex, tabTitle, type]);
 
   return null;
 }
