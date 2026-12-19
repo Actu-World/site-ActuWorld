@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { PublicArticleBlock } from '../../lib/articles';
 import { renderInline } from '../../lib/renderInline';
 import { creditLinkUrl, formatImageCredit, type ImageCreditFields } from '../../lib/studio/imageCredit';
@@ -21,11 +22,29 @@ export function ImageCredit({ credit, authorHandle, isEnglish, className = '' }:
   );
 }
 
-export function ArticleBody({ blocks, authorHandle, isEnglish }: {
+/** Image cliquable : ouvre la visionneuse (bouton pour le clavier et les lecteurs d'écran). */
+export function ZoomableImage({ onOpen, label, className = '', children }: {
+  onOpen?: () => void;
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  if (!onOpen) return <>{children}</>;
+  return (
+    <button type="button" onClick={onOpen} aria-label={label} className={`block w-full cursor-zoom-in rounded-2xl ${className}`}>
+      {children}
+    </button>
+  );
+}
+
+export function ArticleBody({ blocks, authorHandle, isEnglish, onImageClick }: {
   blocks: PublicArticleBlock[];
   authorHandle: string | null;
   isEnglish: boolean;
+  /** Clic sur une image du texte (index du bloc) : ouvre la visionneuse. */
+  onImageClick?: (blockIndex: number) => void;
 }) {
+  const zoomLabel = isEnglish ? 'Enlarge image' : "Agrandir l'image";
   const firstParaIndex = blocks.findIndex((b) => b.type === 'paragraph' && b.text.trim().length > 0);
 
   return (
@@ -70,14 +89,16 @@ export function ArticleBody({ blocks, authorHandle, isEnglish }: {
           case 'image':
             return block.image_url ? (
               <figure key={index} className="my-8">
-                <img
-                  src={block.image_url}
-                  alt={block.caption ?? ''}
-                  loading="lazy"
-                  width={1200}
-                  height={675}
-                  className="w-full h-auto rounded-2xl border border-aw object-cover"
-                />
+                <ZoomableImage onOpen={onImageClick && (() => onImageClick(index))} label={zoomLabel}>
+                  <img
+                    src={block.image_url}
+                    alt={block.caption ?? ''}
+                    loading="lazy"
+                    width={1200}
+                    height={675}
+                    className="w-full h-auto rounded-2xl border border-aw object-cover"
+                  />
+                </ZoomableImage>
                 {block.caption && <figcaption className="text-aw-muted text-sm italic mt-2">{block.caption}</figcaption>}
                 <ImageCredit credit={block} authorHandle={authorHandle} isEnglish={isEnglish} className="mt-1" />
               </figure>
@@ -88,14 +109,16 @@ export function ArticleBody({ blocks, authorHandle, isEnglish }: {
               <div key={index} className="my-8 flow-root">
                 {block.image_url && (
                   <figure className={`w-[42%] max-w-[240px] mb-2 ${alignRight ? 'float-right ml-5' : 'float-left mr-5'}`}>
-                    <img
-                      src={block.image_url}
-                      alt={block.caption ?? ''}
-                      loading="lazy"
-                      width={240}
-                      height={320}
-                      className="w-full aspect-[3/4] object-cover rounded-xl border border-aw"
-                    />
+                    <ZoomableImage onOpen={onImageClick && (() => onImageClick(index))} label={zoomLabel} className="rounded-xl">
+                      <img
+                        src={block.image_url}
+                        alt={block.caption ?? ''}
+                        loading="lazy"
+                        width={240}
+                        height={320}
+                        className="w-full aspect-[3/4] object-cover rounded-xl border border-aw"
+                      />
+                    </ZoomableImage>
                     {block.caption && <figcaption className="text-aw-muted text-sm italic mt-1.5">{block.caption}</figcaption>}
                     <ImageCredit credit={block} authorHandle={authorHandle} isEnglish={isEnglish} className="mt-1" />
                   </figure>

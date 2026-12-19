@@ -55,3 +55,30 @@ describe('textes', () => {
     expect(d).not.toContain('*');
   });
 });
+
+describe('images agrandissables', () => {
+  it("rassemble la couverture puis les images du texte, dans l'ordre", async () => {
+    const { collectArticleImages } = await import('../src/lib/articles');
+    const images = collectArticleImages({
+      cover_image_url: 'https://img/cover.jpg',
+      cover_credit_kind: 'external',
+      cover_credit: 'CDC',
+      cover_credit_url: null,
+      blocks: [
+        { type: 'paragraph', text: 'Texte' },
+        { type: 'image', image_url: 'https://img/a.jpg', caption: ' Légende ' },
+        { type: 'image', image_url: null },
+        { type: 'image_text', image_url: 'https://img/b.jpg', text: 'À côté', caption: '' },
+      ],
+    });
+    expect(images.map((i) => i.key)).toEqual(['cover', 1, 3]);
+    expect(images[0].credit.credit).toBe('CDC');
+    expect(images[1].caption).toBe('Légende');
+    expect(images[2].caption).toBeNull();
+  });
+
+  it('sans couverture ni image : liste vide', async () => {
+    const { collectArticleImages } = await import('../src/lib/articles');
+    expect(collectArticleImages({ cover_image_url: null, cover_credit_kind: null, cover_credit: null, cover_credit_url: null, blocks: [] })).toEqual([]);
+  });
+});
