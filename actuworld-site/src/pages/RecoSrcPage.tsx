@@ -133,8 +133,8 @@ export default function RecoSrcPage() {
       <PageMeta
         title={t("ASV | ActuWorld Source Verification", "ASV | ActuWorld Source Verification")}
         description={t(
-          "ASV analyse les sources citées dans chaque publication ActuWorld : transparence de l'éditeur et fidélité de la reprise. Une aide pour vérifier, sans juger à ta place.",
-          "ASV analyses the sources cited in every ActuWorld post: publisher transparency and faithful quoting. A help to check, without judging for you."
+          "ASV relit les sources citées dans chaque publication ActuWorld : transparence de l'éditeur et fidélité de la reprise. Il aide, sans juger à ta place.",
+          "ASV rereads the sources cited in every ActuWorld post: publisher transparency and faithful quoting. It helps you check, without judging for you."
         )}
         path="/reco-src"
       />

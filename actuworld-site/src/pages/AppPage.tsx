@@ -58,7 +58,7 @@ export default function AppPage() {
     <PageWrapper className="min-h-screen bg-aw-bg text-aw-text">
       <PageMeta
         title={t("L'app : le réseau de l'information fiable", "The app: the network for reliable information")}
-        description={t("Découvre ActuWorld : source visible obligatoire, vérification ASV et jugement communautaire. Partage sur tous les sujets, lecture 100 % gratuite. Disponible gratuitement sur l'App Store et Google Play.", "Discover ActuWorld: mandatory visible sources, ASV verification and community judgment. Share on any topic, 100% free to read. Available for free on the App Store and Google Play.")}
+        description={t("ActuWorld, le réseau de l'info où chaque publication cite sa source, relue par ASV. Lecture 100 % gratuite, sur l'App Store et Google Play.", "ActuWorld, the news network where every post cites its source, reread by ASV. 100% free to read, on the App Store and Google Play.")}
         path="/app"
       />
 

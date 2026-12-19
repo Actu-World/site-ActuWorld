@@ -258,8 +258,8 @@ export default function PricingPage() {
   return (
     <PageWrapper className="min-h-screen bg-aw-bg text-aw-text">
       <PageMeta
-        title={t("Tarifs : l'app gratuite, ASV Pro pour les pros de l'info", "Pricing: a free app, ASV Pro for information professionals")}
-        description={t("Lire et publier sur ActuWorld est gratuit. ASV Pro vérifie un texte contre ses sources : Découverte gratuite, Pro 19 €/mois, Rédaction dès 20 € par siège, gratuit pour les enseignants.", "Reading and publishing on ActuWorld is free. ASV Pro checks a text against its sources: free Discovery, Pro €19/month, Newsroom from €20 per seat, free for teachers.")}
+        title={t("Tarifs : app gratuite, ASV Pro pour les pros", "Pricing: free app, ASV Pro for professionals")}
+        description={t("Lire et publier sur ActuWorld est gratuit. ASV Pro vérifie un texte face à ses sources : Pro 19 €/mois, Rédaction dès 20 €/siège, gratuit pour les profs.", "Reading and publishing on ActuWorld is free. ASV Pro checks a text against its sources: Pro €19/month, Newsroom from €20/seat, free for teachers.")}
         path="/pricing"
       />
 
