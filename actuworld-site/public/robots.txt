@@ -16,3 +16,4 @@ Allow: /
 Disallow: /studio
 
 Sitemap: https://www.actuworld.fr/sitemap.xml
+Sitemap: https://www.actuworld.fr/news-sitemap.xml

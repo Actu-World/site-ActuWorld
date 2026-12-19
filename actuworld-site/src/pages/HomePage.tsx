@@ -12,12 +12,15 @@ import { Tooltip } from "../components/ui/Tooltip";
 import { LogoMark } from "../components/LogoMark";
 import { EpitechLogo } from "../components/EpitechLogo";
 import { useLanguage } from "../i18n/LanguageContext";
+import { LatestArticles } from "../components/home/LatestArticles";
+import { useLatestArticles } from "../hooks/useLatestArticles";
 
 const NB = " "; // espace insécable (typographie française)
 
 export default function HomePage() {
   const { isEnglish } = useLanguage();
   const t = (fr: string, en: string) => (isEnglish ? en : fr);
+  const latest = useLatestArticles(3);
 
   // Les trois principes, en simple résumé (pas de lien)
   const principles = [
@@ -71,7 +74,8 @@ export default function HomePage() {
 
   return (
     <PageWrapper className="text-aw-text">
-      <PageMeta
+      {/* Balises émises une fois les derniers articles arrivés : le pré-rendu les capture. */}
+      {latest.settled && <PageMeta
         title={t("Partage ce qui t'intéresse. Prouve pourquoi c'est fiable.", "Share what matters to you. Show why it's reliable.")}
         tabTitle={t("ActuWorld | L'info créée et vérifiée par vous, pour vous", "ActuWorld | News created and verified by you, for you")}
         description={t(
@@ -79,7 +83,7 @@ export default function HomePage() {
           "ActuWorld is the network for reliable information on any topic you care about: visible sources, ASV verification and community judgment."
         )}
         path="/"
-      />
+      />}
 
       {/* HERO : texte à gauche, aperçu produit à droite */}
       <section id="hero" className="relative pt-8 pb-10 md:pt-20 md:pb-24">
@@ -220,6 +224,9 @@ export default function HomePage() {
           </div>
         </AnimatedSection>
       </Section>
+
+      {/* JOURNAL : derniers articles de la rédaction (maillage vers /articles) */}
+      <LatestArticles articles={latest.articles} isEnglish={isEnglish} />
 
       {/* FONDATEUR : portrait + citation */}
       <Section id="founder" className="bg-aw-surface">

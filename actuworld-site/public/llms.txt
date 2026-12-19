@@ -4,8 +4,16 @@
 ## Description
 ActuWorld est le réseau de l'information où chaque publication s'appuie sur une source visible. ASV (ActuWorld Source Verification) analyse les sources citées : transparence de l'éditeur et fidélité de la reprise, ce qui permet de repérer le cherry-picking. ASV ne juge pas si une information est vraie. Séparément, les lecteurs votent Fiable ou Douteuse, ce qui donne un score de confiance sur 100. La lecture est gratuite. L'app est disponible gratuitement sur l'App Store et Google Play depuis le 1er décembre 2026 (https://actuworld.fr/telecharger).
 
+## Articles
+La rédaction d'ActuWorld publie des articles (sciences, santé, société, économie, culture, histoire, sport, actualité). Chaque article cite ses sources, et ASV indique si elles disent bien ce que l'article leur fait dire (fidélité) et qui les publie (transparence de l'éditeur). ASV ne dit pas si une information est vraie ou fausse.
+- Tous les articles : https://www.actuworld.fr/articles
+- Par thème : https://www.actuworld.fr/articles/theme/<thème> (ex. https://www.actuworld.fr/articles/theme/sante)
+- Par compte de la rédaction : https://www.actuworld.fr/articles/auteur/<compte>
+- Flux RSS : https://www.actuworld.fr/rss.xml
+
 ## Pages principales
 - Accueil : https://www.actuworld.fr/
+- Articles : https://www.actuworld.fr/articles
 - À propos / Mission : https://www.actuworld.fr/about
 - La plateforme (App) : https://www.actuworld.fr/app
 - ASV (vérification des sources) : https://www.actuworld.fr/reco-src

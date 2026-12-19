@@ -4,6 +4,7 @@ import {
   articlePath, asvLabelText, authorName, formatArticleDate, formatLabel, themeLabel,
   type PublicArticleCard,
 } from '../../lib/articles';
+import { responsiveImage } from '../../lib/images';
 
 /** Thème · format, au-dessus du titre. */
 export function ArticleKicker({ article, isEnglish }: { article: PublicArticleCard; isEnglish: boolean }) {
@@ -43,8 +44,9 @@ export function FeaturedArticle({ article, isEnglish }: { article: PublicArticle
     >
       {article.cover_image_url && (
         <img
-          src={article.cover_image_url}
+          {...responsiveImage(article.cover_image_url, '(min-width: 1152px) 620px, (min-width: 1024px) 55vw, 100vw')}
           alt=""
+          fetchPriority="high"
           width={1200}
           height={800}
           className="w-full aspect-[3/2] object-cover rounded-[20px] border border-aw"
@@ -81,7 +83,7 @@ export function ArticleRow({ article, isEnglish }: { article: PublicArticleCard;
         </div>
         {article.cover_image_url ? (
           <img
-            src={article.cover_image_url}
+            {...responsiveImage(article.cover_image_url, '(min-width: 640px) 180px, 96px', [480])}
             alt=""
             loading="lazy"
             width={360}
@@ -100,7 +102,7 @@ export function ArticleTile({ article, isEnglish }: { article: PublicArticleCard
     <Link to={articlePath(article)} className="group block space-y-3">
       {article.cover_image_url && (
         <img
-          src={article.cover_image_url}
+          {...responsiveImage(article.cover_image_url, '(min-width: 768px) 360px, 100vw', [480, 800])}
           alt=""
           loading="lazy"
           width={480}

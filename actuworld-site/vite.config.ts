@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { mergeArticlesIntoSitemap, articleRoutes, type SitemapArticle } from './src/lib/sitemap'
 import { STATIC_PRERENDER_ROUTES, NOT_FOUND_ROUTE } from './src/lib/prerenderRoutes'
+import { appendArticlesToLlms, buildNewsSitemap, buildRss, type FeedArticle } from './src/lib/feeds'
 
 // Articles du journal (/articles) : liste lue sur l'API au build, pour les
 // pré-rendre (articles, thèmes, auteurs) et les mettre dans le plan du site. Une API injoignable ne casse
@@ -22,6 +23,46 @@ async function fetchArticleIndex(): Promise<SitemapArticle[]> {
   } catch (err) {
     console.warn(`[articles] liste indisponible (${ARTICLES_API_URL}) : ${(err as Error).message}. Build sans pages d'articles.`)
     return []
+  }
+}
+
+/** Derniers articles complets (titre, chapeau, image) pour le flux RSS, Google News et llms.txt. */
+const FEED_PAGES = 2
+const FEED_PAGE_SIZE = 24
+
+async function fetchLatestArticles(): Promise<FeedArticle[]> {
+  const articles: FeedArticle[] = []
+  try {
+    for (let page = 0; page < FEED_PAGES; page++) {
+      const res = await fetch(`${ARTICLES_API_URL}/public/articles?page=${page}&limit=${FEED_PAGE_SIZE}`, { signal: AbortSignal.timeout(15000) })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const body = (await res.json()) as { articles?: FeedArticle[]; has_more?: boolean }
+      articles.push(...(body.articles ?? []))
+      if (!body.has_more) break
+    }
+  } catch (err) {
+    console.warn(`[articles] derniers articles indisponibles : ${(err as Error).message}. Flux RSS et Google News vides.`)
+  }
+  return articles
+}
+
+/** Écrit dist/rss.xml et dist/news-sitemap.xml, complète dist/llms.txt. */
+function articleFeeds(articles: FeedArticle[]): Plugin {
+  let outDir = 'dist'
+  return {
+    name: 'actuworld-article-feeds',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      const now = new Date()
+      writeFileSync(resolve(outDir, 'rss.xml'), buildRss(articles, now))
+      writeFileSync(resolve(outDir, 'news-sitemap.xml'), buildNewsSitemap(articles, now))
+      const llms = resolve(outDir, 'llms.txt')
+      if (existsSync(llms)) writeFileSync(llms, appendArticlesToLlms(readFileSync(llms, 'utf8'), articles))
+      console.log(`[articles] rss.xml, news-sitemap.xml et llms.txt : ${articles.length} article(s)`)
+    },
   }
 }
 
@@ -75,9 +116,10 @@ export default defineConfig(async ({ command }) => {
   // lancer le build avec ENABLE_PRERENDER=true.
   const shouldPrerender = process.env.ENABLE_PRERENDER === 'true'
   const articles = command === 'build' ? await fetchArticleIndex() : []
+  const latest = command === 'build' ? await fetchLatestArticles() : []
 
   return {
-    plugins: [react(), articlesSitemap(articles), noindexDevSite()],
+    plugins: [react(), articlesSitemap(articles), articleFeeds(latest), noindexDevSite()],
     build: {
       rollupOptions: {
         output: {
