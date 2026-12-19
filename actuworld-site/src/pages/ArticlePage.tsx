@@ -14,8 +14,8 @@ import { safeHttpUrl } from '../lib/safeUrl';
 import { detectMobilePlatform } from '../lib/stores';
 import { OpenInAppButton, OpenInAppQr } from '../components/OpenInApp';
 import {
-  ArticleNotFoundError, articleDescription, articleIdFromParam, articlePath, authorName,
-  collectArticleImages, fetchArticle, formatArticleDate, themeLabel, type PublicArticle,
+  ArticleNotFoundError, articleDescription, articleIdFromParam, articlePath, authorName, authorPath,
+  collectArticleImages, fetchArticle, formatArticleDate, themeLabel, themePath, type PublicArticle,
 } from '../lib/articles';
 
 /** Note ASV sur 10 (une décimale au plus), ou null. */
@@ -132,7 +132,7 @@ export default function ArticlePage() {
           url,
           articleSection: theme ?? undefined,
           keywords: article.tags.length ? article.tags.join(', ') : undefined,
-          author: { '@type': 'Organization', name, url: 'https://www.actuworld.fr' },
+          author: { '@type': 'Organization', name, url: handle ? `https://www.actuworld.fr${authorPath(handle)}` : 'https://www.actuworld.fr' },
           publisher: {
             '@type': 'Organization',
             name: 'ActuWorld',
@@ -149,7 +149,10 @@ export default function ArticlePage() {
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'ActuWorld', item: 'https://www.actuworld.fr/' },
             { '@type': 'ListItem', position: 2, name: 'Articles', item: 'https://www.actuworld.fr/articles' },
-            { '@type': 'ListItem', position: 3, name: article.title, item: url },
+            ...(theme && article.primary_theme
+              ? [{ '@type': 'ListItem', position: 3, name: theme, item: `https://www.actuworld.fr${themePath(article.primary_theme)}` }]
+              : []),
+            { '@type': 'ListItem', position: theme && article.primary_theme ? 4 : 3, name: article.title, item: url },
           ],
         }}
       />
@@ -158,10 +161,10 @@ export default function ArticlePage() {
         <header className="max-w-3xl mx-auto container-px pt-8 md:pt-14">
           <nav aria-label={t("Fil d'Ariane", 'Breadcrumb')} className="caption text-aw-muted flex items-center gap-1.5 mb-8">
             <Link to="/articles" className="hover:text-aw-text">{t('Articles', 'Articles')}</Link>
-            {theme && (
+            {theme && article.primary_theme && (
               <>
                 <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{theme}</span>
+                <Link to={themePath(article.primary_theme)} className="hover:text-aw-text">{theme}</Link>
               </>
             )}
           </nav>
@@ -181,7 +184,11 @@ export default function ArticlePage() {
                 </span>
               )}
               <div>
-                <p className="body-semi">{name}</p>
+                <p className="body-semi">
+                  {handle ? (
+                    <Link to={authorPath(handle)} rel="author" className="hover:underline underline-offset-4">{name}</Link>
+                  ) : name}
+                </p>
                 <p className="caption text-aw-muted">
                   {article.author?.expertise && <>{article.author.expertise} · </>}
                   {date && <time dateTime={article.published_at ?? undefined}>{date}</time>}

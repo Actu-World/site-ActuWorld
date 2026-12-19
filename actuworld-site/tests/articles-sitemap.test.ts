@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mergeArticlesIntoSitemap } from '../src/lib/sitemap';
+import { mergeArticlesIntoSitemap, indexedThemes, articleAuthors, articleRoutes } from '../src/lib/sitemap';
 import { articleIdFromParam, articlePath, asvLabelText, articleDescription } from '../src/lib/articles';
 
 const STATIC = `<?xml version="1.0" encoding="UTF-8"?>
@@ -80,5 +80,48 @@ describe('images agrandissables', () => {
   it('sans couverture ni image : liste vide', async () => {
     const { collectArticleImages } = await import('../src/lib/articles');
     expect(collectArticleImages({ cover_image_url: null, cover_credit_kind: null, cover_credit: null, cover_credit_url: null, blocks: [] })).toEqual([]);
+  });
+});
+
+describe('pages de thèmes et d’auteurs', () => {
+  const a = (id: string, theme: string | null, author: string | null, updated: string) => ({
+    id, slug: `s-${id}`, primary_theme: theme, author_username: author,
+    author_display_name: author ? author.toUpperCase() : null, published_at: updated, updated_at: updated,
+  });
+  const index = [
+    a('1', 'sante', 'scienceworld', '2026-12-01T10:00:00Z'),
+    a('2', 'sante', 'scienceworld', '2026-12-05T10:00:00Z'),
+    a('3', 'sport', 'sportworld', '2026-12-03T10:00:00Z'),
+    a('4', null, null, '2026-12-04T10:00:00Z'),
+  ];
+
+  it('un thème n’a sa page indexée qu’à partir de 2 articles', () => {
+    expect(indexedThemes(index)).toEqual([{ key: 'sante', label: null, count: 2, lastmod: '2026-12-05' }]);
+  });
+
+  it('chaque auteur a sa page, avec son nom affiché', () => {
+    expect(articleAuthors(index).map((g) => [g.key, g.label, g.count])).toEqual([
+      ['scienceworld', 'SCIENCEWORLD', 2],
+      ['sportworld', 'SPORTWORLD', 1],
+    ]);
+  });
+
+  it('pré-rend la liste, les thèmes, les auteurs et chaque article', () => {
+    expect(articleRoutes(index)).toEqual([
+      '/articles', '/articles/theme/sante', '/articles/auteur/scienceworld', '/articles/auteur/sportworld',
+      '/articles/s-1-1', '/articles/s-2-2', '/articles/s-3-3', '/articles/s-4-4',
+    ]);
+  });
+
+  it('les met dans le plan du site', () => {
+    const xml = mergeArticlesIntoSitemap(STATIC, index);
+    expect(xml).toContain('<loc>https://www.actuworld.fr/articles/theme/sante</loc><lastmod>2026-12-05</lastmod>');
+    expect(xml).toContain('<loc>https://www.actuworld.fr/articles/auteur/sportworld</loc>');
+    expect(xml).not.toContain('/articles/theme/sport<');
+  });
+
+  it('une API sans thème ni auteur dans l’index : pas de page en plus', () => {
+    const old = [{ id: '1', slug: 's', published_at: null, updated_at: null }];
+    expect(articleRoutes(old)).toEqual(['/articles', '/articles/s-1']);
   });
 });

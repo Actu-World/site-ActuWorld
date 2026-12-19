@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
 
+/** Même valeur que la balise robots de index.html. */
+const ROBOTS_INDEX = 'max-image-preview:large';
+
 interface PageMetaProps {
   title: string;
   description: string;
@@ -54,7 +57,13 @@ export function PageMeta({ title, description, path, image = '/og-image.png?v=2'
       }
       if (canonical) canonical.remove();
     } else {
-      if (robotsMeta) robotsMeta.remove();
+      // Google Discover et Images : autorise les grands aperçus d'image (sinon,
+      // vignette seulement, et beaucoup moins de clics depuis Discover).
+      if (robotsMeta) {
+        robotsMeta.setAttribute('content', ROBOTS_INDEX);
+      } else {
+        updateOrCreateMetaTag('name', 'robots', ROBOTS_INDEX);
+      }
       // Update canonical URL
       if (canonical) {
         canonical.setAttribute('href', `https://www.actuworld.fr${path}`);
@@ -69,11 +78,16 @@ export function PageMeta({ title, description, path, image = '/og-image.png?v=2'
     // Signal au pré-rendu (build ENABLE_PRERENDER) que le contenu de la route est
     // monté et que les balises <head> sont à jour : le renderer Puppeteer capture
     // le HTML sur cet événement (voir vite.config.ts -> renderAfterDocumentEvent).
-    // requestAnimationFrame garantit un premier paint avant la capture.
-    const raf = requestAnimationFrame(() => {
-      document.dispatchEvent(new Event('prerender-ready'));
-    });
-    return () => cancelAnimationFrame(raf);
+    // requestAnimationFrame garantit un premier paint avant la capture. Chrome ne
+    // le déclenche pas dans un onglet en arrière-plan : le pré-rendu en ouvre 4
+    // à la fois, d'où le minuteur de secours (le renderer n'écoute qu'une fois).
+    const ready = () => document.dispatchEvent(new Event('prerender-ready'));
+    const raf = requestAnimationFrame(ready);
+    const timer = window.setTimeout(ready, 200);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
   }, [title, description, path, image, noindex, tabTitle, type]);
 
   return null;

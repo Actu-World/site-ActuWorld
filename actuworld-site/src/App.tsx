@@ -2,13 +2,16 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
-import { StudioNavbar } from './components/studio/StudioNavbar';
 import { Footer } from './components/Footer';
 import { LaunchBanner } from './components/LaunchBanner';
 import { BackToTop } from './components/ui/BackToTop';
 import { CookieBanner } from './components/ui/CookieBanner';
 import { useGoogleAnalytics } from './hooks/useGoogleAnalytics';
 
+// Barre Studio / ASV Pro chargée à la demande : elle lit la session Supabase, et
+// un import statique faisait entrer supabase-js (~200 Ko) dans le JS de toutes
+// les pages du site vitrine (SEO 19/12/2026).
+const StudioNavbar = lazy(() => import('./components/studio/StudioNavbar').then((m) => ({ default: m.StudioNavbar })));
 const HomePage = lazy(() => import('./pages/HomePage'));
 const AppPage = lazy(() => import('./pages/AppPage'));
 const RecoSrcPage = lazy(() => import('./pages/RecoSrcPage'));
@@ -67,7 +70,7 @@ function ScrollToTop() {
   return null;
 }
 
-export default function App() {
+export default function App({ skipFirstEntrance = false }: { skipFirstEntrance?: boolean }) {
   const location = useLocation();
 
   // Environnement Studio : navbar dédiée, pas de footer ni d'habillage
@@ -87,10 +90,17 @@ export default function App() {
       )}
       <ScrollToTop />
       {!isStudio && <LaunchBanner />}
-      {isStudio ? <StudioNavbar /> : <Navbar />}
+      {isStudio ? (
+        <Suspense fallback={<div className="h-16 border-b border-aw" aria-hidden="true" />}>
+          <StudioNavbar />
+        </Suspense>
+      ) : (
+        <Navbar />
+      )}
       <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
         <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
-        <AnimatePresence mode="wait">
+        {/* initial={false} : la première page s'affiche dans son état final (voir main.tsx). */}
+        <AnimatePresence mode="wait" initial={!skipFirstEntrance}>
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={<HomePage />} />
             <Route path="/app" element={<AppPage />} />
@@ -119,6 +129,8 @@ export default function App() {
             <Route path="/download" element={<DownloadPage />} />
             {/* Atterrissage des liens partagés depuis l'app (deep links actuworld.fr). */}
             <Route path="/articles" element={<ArticlesPage />} />
+            <Route path="/articles/theme/:theme" element={<ArticlesPage />} />
+            <Route path="/articles/auteur/:username" element={<ArticlesPage />} />
             <Route path="/articles/:slugId" element={<ArticlePage />} />
             <Route path="/post/:id" element={<OpenInAppPage kind="post" />} />
             <Route path="/journal/:id" element={<OpenInAppPage kind="journal" />} />

@@ -4,7 +4,7 @@
 
 import { STUDIO_API_URL } from './studio/config';
 import { STUDIO_THEME_BY_KEY } from './studio/themes';
-import { articleSitemapPath } from './sitemap';
+import { articleSitemapPath, type SitemapArticle } from './sitemap';
 
 export type PublicAuthor = {
   username: string | null;
@@ -66,8 +66,21 @@ async function getJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export function fetchArticles(page = 0, limit = 12): Promise<PublicArticlesPage> {
-  return getJson(`?page=${page}&limit=${limit}`);
+export function fetchArticles(page = 0, limit = 12, theme?: string): Promise<PublicArticlesPage> {
+  const filter = theme ? `&theme=${encodeURIComponent(theme)}` : '';
+  return getJson(`?page=${page}&limit=${limit}${filter}`);
+}
+
+export type PublicAuthorPage = PublicArticlesPage & { author: PublicAuthor & { bio: string | null } };
+
+/** Page d'un compte de la rédaction : profil et articles. 404 hors rédaction. */
+export function fetchAuthorArticles(username: string, page = 0, limit = 12): Promise<PublicAuthorPage> {
+  return getJson(`/authors/${encodeURIComponent(username)}?page=${page}&limit=${limit}`);
+}
+
+/** Tous les articles (id, thème, auteur, dates) : navigation par thème et par auteur. */
+export function fetchArticleIndex(): Promise<{ articles: SitemapArticle[] }> {
+  return getJson('/index');
 }
 
 export function fetchArticle(id: string): Promise<PublicArticle> {
@@ -81,6 +94,8 @@ export function articlePath(article: { id: string; slug: string }): string {
   return articleSitemapPath(article);
 }
 
+export { themePath, authorPath } from './sitemap';
+
 /** Id d'article lu à la fin du segment d'URL (le slug devant est indicatif). */
 export function articleIdFromParam(param: string | undefined): string | null {
   return param?.match(UUID_TAIL_RE)?.[1]?.toLowerCase() ?? null;
@@ -91,6 +106,18 @@ export function themeLabel(key: string | null, isEnglish: boolean): string | nul
   const theme = STUDIO_THEME_BY_KEY[key];
   if (!theme) return null;
   return isEnglish ? theme.en : theme.fr;
+}
+
+/** Titre d'une page de thème, même pour une clé que le site ne connaît pas encore. */
+export function themeTitle(key: string, isEnglish: boolean): string {
+  return themeLabel(key, isEnglish) ?? key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ');
+}
+
+/** Phrase d'accroche d'un thème (« Physique, chimie, biologie… »), si le thème est connu. */
+export function themeDescription(key: string, isEnglish: boolean): string | null {
+  const theme = STUDIO_THEME_BY_KEY[key];
+  if (!theme) return null;
+  return isEnglish ? theme.descEn : theme.descFr;
 }
 
 const FORMAT_LABELS: Record<string, [string, string]> = {
