@@ -9,7 +9,6 @@ import { PageWrapper } from '../components/animations';
 import { useLanguage } from '../i18n/LanguageContext';
 import { FeaturedArticle, ArticleRow } from '../components/articles/ArticleCards';
 import { resolveAvatarUrl, initialsFromName } from '../lib/studio/images';
-import { resizedImage } from '../lib/images';
 import {
   ArticleNotFoundError, articlePath, authorName, authorPath, fetchArticleIndex, fetchArticles,
   fetchAuthorArticles, themeDescription, themePath, themeTitle,
@@ -131,7 +130,7 @@ export default function ArticlesPage() {
           tabTitle={username || theme ? undefined : metaTitle}
           description={metaDescription}
           path={path}
-          image={username && avatar ? resizedImage(avatar, 600, 80) : undefined}
+          image={username && avatar ? avatar : undefined}
           noindex={noindex}
         />
       )}
@@ -148,7 +147,7 @@ export default function ArticlesPage() {
                     name: heading,
                     url,
                     description: author.bio ?? undefined,
-                    image: avatar ? resizedImage(avatar, 600, 80) : undefined,
+                    image: avatar ?? undefined,
                     knowsAbout: author.expertise ?? undefined,
                     parentOrganization: { '@type': 'Organization', name: 'ActuWorld', url: SITE },
                   },
@@ -186,7 +185,7 @@ export default function ArticlesPage() {
           {username ? (
             <div className="flex items-center gap-5">
               {avatar ? (
-                <img src={resizedImage(avatar, 160)} alt="" width={80} height={80} className="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover border border-aw shrink-0" />
+                <img src={avatar} alt="" width={80} height={80} className="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover border border-aw shrink-0" />
               ) : (
                 <span className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-aw-surface grid place-items-center text-xl font-semibold shrink-0" aria-hidden="true">
                   {initialsFromName(heading)}

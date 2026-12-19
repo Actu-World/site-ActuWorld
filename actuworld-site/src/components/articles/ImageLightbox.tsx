@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { responsiveImage } from '../../lib/images';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { ArticleImage } from '../../lib/articles';
 import { ImageCredit } from './ArticleBody';
@@ -72,7 +71,7 @@ export function ImageLightbox({ images, index, onIndex, onClose, authorHandle, i
 
       <div className="relative flex-1 min-h-0 flex items-center justify-center px-4 md:px-16">
         <img
-          {...responsiveImage(image.src, '100vw', [1200, 1600, 2400])}
+          src={image.src}
           alt={image.caption ?? ''}
           className="max-h-full max-w-full object-contain rounded-lg"
           onClick={(event) => event.stopPropagation()}

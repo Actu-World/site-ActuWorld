@@ -9,7 +9,6 @@ import { ArticleBody, ImageCredit, ZoomableImage } from '../components/articles/
 import { ImageLightbox } from '../components/articles/ImageLightbox';
 import { ArticleKicker, ArticleTile, AsvChip } from '../components/articles/ArticleCards';
 import { resolveAvatarUrl, initialsFromName } from '../lib/studio/images';
-import { resizedImage, responsiveImage, shareImage } from '../lib/images';
 import { hostFromUrl } from '../lib/studio/journal';
 import { safeHttpUrl } from '../lib/safeUrl';
 import { detectMobilePlatform } from '../lib/stores';
@@ -117,7 +116,7 @@ export default function ArticlePage() {
         title={article.title}
         description={description}
         path={path}
-        image={article.cover_image_url ? shareImage(article.cover_image_url) : undefined}
+        image={article.cover_image_url ?? undefined}
         type="article"
       />
       <JsonLd
@@ -126,7 +125,7 @@ export default function ArticlePage() {
           '@type': 'NewsArticle',
           headline: article.title.slice(0, 110),
           description,
-          image: article.cover_image_url ? [shareImage(article.cover_image_url)] : undefined,
+          image: article.cover_image_url ? [article.cover_image_url] : undefined,
           datePublished: article.published_at ?? undefined,
           dateModified: article.updated_at ?? article.published_at ?? undefined,
           mainEntityOfPage: url,
@@ -178,7 +177,7 @@ export default function ArticlePage() {
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-aw py-4">
             <div className="flex items-center gap-3">
               {avatar ? (
-                <img src={resizedImage(avatar, 96)} alt="" width={44} height={44} className="w-11 h-11 rounded-full object-cover border border-aw" />
+                <img src={avatar} alt="" width={44} height={44} className="w-11 h-11 rounded-full object-cover border border-aw" />
               ) : (
                 <span className="w-11 h-11 rounded-full bg-aw-surface grid place-items-center font-semibold" aria-hidden="true">
                   {initialsFromName(name)}
@@ -205,7 +204,7 @@ export default function ArticlePage() {
           <figure className="max-w-5xl mx-auto container-px mt-10">
             <ZoomableImage onOpen={() => openImage('cover')} label={t("Agrandir l'image", 'Enlarge image')} className="rounded-[20px]">
               <img
-                {...responsiveImage(article.cover_image_url, '(min-width: 1088px) 1024px, 100vw')}
+                src={article.cover_image_url}
                 alt=""
                 fetchPriority="high"
                 width={1600}

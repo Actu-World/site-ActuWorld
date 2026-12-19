@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { responsiveImage } from '../../lib/images';
 import type { PublicArticleBlock } from '../../lib/articles';
 import { renderInline } from '../../lib/renderInline';
 import { creditLinkUrl, formatImageCredit, type ImageCreditFields } from '../../lib/studio/imageCredit';
@@ -92,7 +91,7 @@ export function ArticleBody({ blocks, authorHandle, isEnglish, onImageClick }: {
               <figure key={index} className="my-8">
                 <ZoomableImage onOpen={onImageClick && (() => onImageClick(index))} label={zoomLabel}>
                   <img
-                    {...responsiveImage(block.image_url, '(min-width: 800px) 768px, 100vw')}
+                    src={block.image_url}
                     alt={block.caption ?? ''}
                     loading="lazy"
                     width={1200}
@@ -112,7 +111,7 @@ export function ArticleBody({ blocks, authorHandle, isEnglish, onImageClick }: {
                   <figure className={`w-[42%] max-w-[240px] mb-2 ${alignRight ? 'float-right ml-5' : 'float-left mr-5'}`}>
                     <ZoomableImage onOpen={onImageClick && (() => onImageClick(index))} label={zoomLabel} className="rounded-xl">
                       <img
-                        {...responsiveImage(block.image_url, '240px', [480])}
+                        src={block.image_url}
                         alt={block.caption ?? ''}
                         loading="lazy"
                         width={240}
