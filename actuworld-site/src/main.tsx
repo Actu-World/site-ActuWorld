@@ -5,11 +5,21 @@ import './index.css'
 import App from './App.tsx'
 import { LanguageProvider } from './i18n/LanguageContext'
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+
+// Pas d'animation d'entrée sur la première page quand son HTML est déjà là
+// (page pré-rendue) ou pendant le pré-rendu lui-même (Puppeteer injecte
+// __PRERENDER_INJECTED, voir vite.config.ts). Sinon, le HTML capturé gardait
+// le contenu en `opacity: 0` : invisible pour les robots qui n'exécutent pas
+// le JS, et un écran vide le temps que le JS arrive.
+const skipFirstEntrance =
+  root.hasChildNodes() || Boolean((window as { __PRERENDER_INJECTED?: unknown }).__PRERENDER_INJECTED)
+
+createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
       <BrowserRouter>
-        <App />
+        <App skipFirstEntrance={skipFirstEntrance} />
       </BrowserRouter>
     </LanguageProvider>
   </StrictMode>,

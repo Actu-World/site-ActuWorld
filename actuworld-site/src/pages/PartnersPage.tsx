@@ -69,8 +69,8 @@ export default function PartnersPage() {
       <PageMeta
         title={t("Partenaires | Soutenir ActuWorld", "Partners | Support ActuWorld")}
         description={t(
-          "ActuWorld cherche des partenaires : médias, journalistes, éducateurs, investisseurs et ambassadeurs, pour rendre l'information vérifiée accessible à tous. Écris-nous.",
-          "ActuWorld is looking for partners: media, journalists, educators, investors and ambassadors, to make verified information accessible to all. Write to us."
+          "Médias, journalistes, éducateurs, investisseurs, ambassadeurs : deviens partenaire d'ActuWorld pour rendre l'info vérifiée accessible à tous.",
+          "Media, journalists, educators, investors, ambassadors: partner with ActuWorld to make verified information accessible to all."
         )}
         path="/partenaires"
       />

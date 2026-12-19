@@ -5,10 +5,11 @@ import PuppeteerRenderer from '@prerenderer/renderer-puppeteer'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
-import { mergeArticlesIntoSitemap, articleSitemapPath, type SitemapArticle } from './src/lib/sitemap'
+import { mergeArticlesIntoSitemap, articleRoutes, type SitemapArticle } from './src/lib/sitemap'
+import { STATIC_PRERENDER_ROUTES, NOT_FOUND_ROUTE } from './src/lib/prerenderRoutes'
 
 // Articles du journal (/articles) : liste lue sur l'API au build, pour les
-// pré-rendre et les mettre dans le plan du site. Une API injoignable ne casse
+// pré-rendre (articles, thèmes, auteurs) et les mettre dans le plan du site. Une API injoignable ne casse
 // pas le build : le site sort sans pages d'articles pré-rendues.
 const ARTICLES_API_URL = (process.env.ARTICLES_API_URL || process.env.VITE_API_URL || 'https://api.actuworld.fr/api').replace(/\/+$/, '')
 
@@ -79,10 +80,19 @@ export default defineConfig(async ({ command }) => {
     plugins: [react(), articlesSitemap(articles), noindexDevSite()],
     build: {
       rollupOptions: {
+        output: {
+          // Bibliothèques à part du code du site : elles changent rarement, donc
+          // leur fichier (et son hash) reste le même d'un déploiement à l'autre
+          // et le navigateur le garde en cache. Téléchargées en parallèle.
+          manualChunks(id: string) {
+            if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler|cookie|set-cookie-parser)\//.test(id)) return 'react'
+            if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return 'motion'
+          },
+        },
         plugins: shouldPrerender
           ? [
               prerender({
-                routes: ['/', '/about', '/app', '/reco-src', '/faq', '/partenaires', '/telecharger', '/contact', '/pricing', '/privacy', '/terms', '/mentions-legales', '/extension-asv', '/press', '/suppression-compte', '/securite-enfants', '/child-safety', '/charte-editoriale', '/editorial-guidelines', '/articles', ...articles.map(articleSitemapPath)],
+                routes: [...STATIC_PRERENDER_ROUTES, ...articleRoutes(articles), NOT_FOUND_ROUTE],
                 renderer: new PuppeteerRenderer({
                   // Attente DÉTERMINISTE : le composant <PageMeta>, rendu par CHAQUE
                   // page à l'intérieur de son chunk lazy, émet l'événement
@@ -91,6 +101,9 @@ export default defineConfig(async ({ command }) => {
                   // chargement (fallback Suspense) comme le faisait l'attente par
                   // temps fixe — critique pour la home (plus gros chunk).
                   renderAfterDocumentEvent: 'prerender-ready',
+                  // Lu par main.tsx : pendant le pré-rendu, pas d'animation
+                  // d'entrée, pour capturer le contenu visible (et non en opacity 0).
+                  inject: { prerendering: true },
                   timeout: 20000,
                   // --no-sandbox : requis quand le build tourne en root (Docker).
                   args: ['--no-sandbox', '--disable-setuid-sandbox'],
