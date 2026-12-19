@@ -10,6 +10,8 @@ import { ArticleKicker, ArticleTile, AsvChip } from '../components/articles/Arti
 import { resolveAvatarUrl, initialsFromName } from '../lib/studio/images';
 import { hostFromUrl } from '../lib/studio/journal';
 import { safeHttpUrl } from '../lib/safeUrl';
+import { detectMobilePlatform } from '../lib/stores';
+import { OpenInAppButton, OpenInAppQr } from '../components/OpenInApp';
 import {
   ArticleNotFoundError, articleDescription, articleIdFromParam, articlePath, authorName,
   fetchArticle, formatArticleDate, themeLabel, type PublicArticle,
@@ -97,6 +99,8 @@ export default function ArticlePage() {
   const theme = themeLabel(article.primary_theme, isEnglish);
   const faithfulness = score(article.asv.faithfulness_score);
   const publisher = score(article.asv.publisher_score);
+  // Téléphone : bouton qui ouvre l'app. Ordinateur : QR code (aucune app à ouvrir).
+  const isMobile = detectMobilePlatform() !== null;
 
   return (
     <PageWrapper className="bg-aw-bg text-aw-text">
@@ -255,18 +259,39 @@ export default function ArticlePage() {
             </section>
           )}
 
-          <div className="mt-10 flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between rounded-[20px] bg-aw-surface p-6">
-            <div className="flex items-start gap-3">
-              <Smartphone className="w-6 h-6 text-aw-primary shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-[15px]">
-                {t('Commente, vote ta confiance et suis la rédaction dans l’app.', 'Comment, vote your trust and follow the newsroom in the app.')}
-              </p>
+          {isMobile ? (
+            <div className="mt-10 flex flex-col gap-4 rounded-[20px] bg-aw-surface p-6">
+              <div className="flex items-start gap-3">
+                <Smartphone className="w-6 h-6 text-aw-primary shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="text-[15px]">
+                  {t('Commente, vote ta confiance et suis la rédaction dans l’app.', 'Comment, vote your trust and follow the newsroom in the app.')}
+                </p>
+              </div>
+              <OpenInAppButton path={`journal/${article.id}`} className="btn-primary self-start">
+                {t("Ouvrir dans l'app", 'Open in the app')}
+              </OpenInAppButton>
             </div>
-            {/* Lien universel : ouvre l'article dans l'app si elle est installée. */}
-            <a href={`/journal/${article.id}`} className="btn-primary self-start sm:self-auto">
-              {t("Ouvrir dans l'app", 'Open in the app')}
-            </a>
-          </div>
+          ) : (
+            <div className="mt-10 flex items-center gap-6 rounded-[20px] bg-aw-surface p-6">
+              <OpenInAppQr
+                path={`journal/${article.id}`}
+                size={104}
+                label={t("QR code pour ouvrir l'article dans l'app", 'QR code to open the article in the app')}
+              />
+              <div>
+                <p className="body-semi">{t('Lis la suite dans l’app', 'Continue in the app')}</p>
+                <p className="text-[15px] text-aw-muted mt-1">
+                  {t(
+                    "Scanne avec ton téléphone : l'article s'ouvre dans ActuWorld, pour commenter et voter ta confiance.",
+                    'Scan with your phone: the article opens in ActuWorld, to comment and vote your trust.'
+                  )}
+                </p>
+                <Link to="/telecharger" className="btn-link mt-2">
+                  {t("Télécharger l'app", 'Get the app')} <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
 
         {article.related.length > 0 && (

@@ -12,7 +12,8 @@ import {
 import { useLanguage } from "../i18n/LanguageContext";
 import { PageMeta } from "../components/PageMeta";
 import { PageWrapper, staggerContainer, fadeInUp } from "../components/animations";
-import { STORE_URLS } from "../lib/stores";
+import { STORE_URLS, detectMobilePlatform } from "../lib/stores";
+import { OpenInAppButton, OpenInAppQr } from "../components/OpenInApp";
 
 /** Type de contenu partagé depuis l'app : détermine l'icône, le texte et le deep link. */
 export type SharedContentKind = "post" | "journal" | "messages" | "user" | "tag";
@@ -64,7 +65,9 @@ export default function OpenInAppPage({ kind }: { kind: SharedContentKind }) {
   }[kind];
 
   const Icon = CONTENT.icon;
-  const deepLink = `actuworld://${CONTENT.path}`;
+  // Téléphone : le bouton ouvre l'app (scheme), puis le store si elle est absente.
+  // Ordinateur : aucune app ne répond à actuworld://, on montre un QR code.
+  const isMobile = detectMobilePlatform() !== null;
 
   return (
     <PageWrapper className="min-h-[80vh] bg-aw-bg text-aw-text flex items-center">
@@ -98,10 +101,19 @@ export default function OpenInAppPage({ kind }: { kind: SharedContentKind }) {
           </motion.p>
 
           <motion.div variants={fadeInUp} className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <a href={deepLink} className="btn-primary">
-              <Smartphone className="w-[18px] h-[18px]" aria-hidden="true" />
-              {t("Ouvrir dans l'app", "Open in the app")}
-            </a>
+            {isMobile ? (
+              <OpenInAppButton path={CONTENT.path}>
+                <Smartphone className="w-[18px] h-[18px]" aria-hidden="true" />
+                {t("Ouvrir dans l'app", "Open in the app")}
+              </OpenInAppButton>
+            ) : (
+              <div className="flex items-center gap-5">
+                <OpenInAppQr path={CONTENT.path} label={t("QR code pour ouvrir dans l'app", "QR code to open in the app")} />
+                <p className="text-[15px] text-aw-muted max-w-[240px]">
+                  {t("Scanne avec ton téléphone pour l'ouvrir dans l'app.", "Scan with your phone to open it in the app.")}
+                </p>
+              </div>
+            )}
             <Link to="/app" className="btn-link">
               {t("Découvrir l'app", "Discover the app")}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
