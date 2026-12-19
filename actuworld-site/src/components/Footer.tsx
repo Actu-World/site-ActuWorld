@@ -11,6 +11,7 @@ export const Footer: React.FC = () => {
 
   const explore = [
     { to: '/app', label: t("L'app", 'The app') },
+    { to: '/articles', label: t('Articles', 'Articles') },
     { to: '/reco-src', label: 'ASV' },
     { to: '/pro', label: 'ASV Pro' },
     { to: '/tarifs', label: t('Tarifs', 'Pricing') },

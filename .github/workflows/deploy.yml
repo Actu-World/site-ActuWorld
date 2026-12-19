@@ -5,6 +5,10 @@ on:
     branches:
       - main
   workflow_dispatch:        # permet de relancer le déploiement à la main depuis l'onglet Actions
+  # Chaque nuit (04:00 UTC) : reconstruit le site pour pré-rendre les nouveaux
+  # articles du journal (/articles) et les ajouter au sitemap.xml.
+  schedule:
+    - cron: "0 4 * * *"
 
 # Moindre privilège : le GITHUB_TOKEN ne fait que lire le dépôt.
 permissions:
