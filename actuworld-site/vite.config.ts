@@ -43,6 +43,28 @@ function articlesSitemap(articles: SitemapArticle[]): Plugin {
 }
 
 // https://vite.dev/config/
+/**
+ * Site de dev (Cloudflare Pages, branche `dev`) : SITE_NOINDEX=true au build.
+ * Jamais indexé, pour qu'un double du site ne fasse pas concurrence à la prod :
+ * robots.txt qui interdit tout + en-tête X-Robots-Tag (fichier _headers de Pages).
+ */
+function noindexDevSite(): Plugin {
+  let outDir = 'dist'
+  return {
+    name: 'actuworld-noindex-dev',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      if (process.env.SITE_NOINDEX !== 'true') return
+      writeFileSync(resolve(outDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
+      writeFileSync(resolve(outDir, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n')
+      console.log('[dev] site non indexé (robots.txt + _headers)')
+    },
+  }
+}
+
 export default defineConfig(async ({ command }) => {
   // Pré-rendu DÉSACTIVÉ par défaut : l'environnement de build Vercel n'a pas les
   // bibliothèques système nécessaires à Chrome (libnspr4, libnss3…), ce qui fait
@@ -54,7 +76,7 @@ export default defineConfig(async ({ command }) => {
   const articles = command === 'build' ? await fetchArticleIndex() : []
 
   return {
-    plugins: [react(), articlesSitemap(articles)],
+    plugins: [react(), articlesSitemap(articles), noindexDevSite()],
     build: {
       rollupOptions: {
         plugins: shouldPrerender
