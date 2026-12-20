@@ -154,7 +154,7 @@ export default function PartnersPage() {
               className="inline-flex items-center rounded-lg bg-[var(--aw-surface)] px-4 py-2.5 transition-[background-color,box-shadow] duration-300 hover:shadow-[var(--aw-shadow-sm)]"
             >
               <img
-                src="/partners/territoires-media.png"
+                src="/partners/territoires-media.webp"
                 alt="Territoire(s) Média"
                 width={1500}
                 height={289}
@@ -177,7 +177,7 @@ export default function PartnersPage() {
               className="inline-flex items-center rounded-lg bg-[var(--aw-surface)] px-4 py-0.5 transition-[background-color,box-shadow] duration-300 hover:shadow-[var(--aw-shadow-sm)]"
             >
               <img
-                src="/partners/ccee-la-reunion.png"
+                src="/partners/ccee-la-reunion.webp"
                 alt="CCEE La Réunion"
                 width={114}
                 height={191}
@@ -185,7 +185,7 @@ export default function PartnersPage() {
                 className="h-12 md:h-[52px] w-auto object-contain dark:hidden"
               />
               <img
-                src="/partners/ccee-la-reunion-dark.png"
+                src="/partners/ccee-la-reunion-dark.webp"
                 alt="CCEE La Réunion"
                 width={114}
                 height={191}

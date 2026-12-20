@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import coverImg from "../../../assets/phone_img_opt.webp";
 import sourcePageImg from "../../../assets/source_parc_national.webp";
-import parcFavicon from "../../../assets/favicon_parc_national.png";
+import parcFavicon from "../../../assets/favicon_parc_national.webp";
 import homeSvg from "./icons/HomeIconR.svg?raw";
 import addSvg from "./icons/AddIcon.svg?raw";
 import searchSvg from "./icons/SearchIcon.svg?raw";
