@@ -8,6 +8,8 @@ import { HowItWorks } from "../components/home/HowItWorks";
 import { TrustScoreSection } from "../components/app/TrustScoreSection";
 import { H2 } from "../components/H2";
 import { PageMeta } from "../components/PageMeta";
+import { JsonLd } from "../components/JsonLd";
+import { MOBILE_APP_SCHEMA } from "../lib/stores";
 import { useLanguage } from "../i18n/LanguageContext";
 import {
   PageWrapper,
@@ -61,6 +63,7 @@ export default function AppPage() {
         description={t("ActuWorld, le réseau de l'info où chaque publication cite sa source, relue par ASV. Lecture 100 % gratuite, sur l'App Store et Google Play.", "ActuWorld, the news network where every post cites its source, reread by ASV. 100% free to read, on the App Store and Google Play.")}
         path="/app"
       />
+      <JsonLd data={MOBILE_APP_SCHEMA} />
 
       {/* HERO : texte à gauche, aperçu de l'app à droite */}
       <Section className="pt-10 md:pt-20 pb-12 md:pb-20">
