@@ -307,7 +307,7 @@ function TopicNav({ label, items, className = 'mt-8' }: {
             <Link
               to={item.to}
               aria-current={item.current ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 caption transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3.5 py-1.5 caption transition-colors ${
                 item.current ? 'border-aw-text bg-aw-text text-aw-bg' : 'border-aw text-aw-text hover:bg-aw-surface'
               }`}
             >
