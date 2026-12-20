@@ -81,6 +81,8 @@ jobs:
             docker network create app-network 2>/dev/null || true
             # Variables VITE_ injectées au build (build-args du compose).
             export VITE_GA_ID="${{ secrets.VITE_GA_ID }}"
+            # Force le build à relire l'API des articles (voir Dockerfile).
+            export BUILD_ID="${{ github.run_id }}-${{ github.run_attempt }}"
             docker compose build
             docker compose up -d
             # Nettoyage : images orphelines + cache de build inutilisé depuis 7 j

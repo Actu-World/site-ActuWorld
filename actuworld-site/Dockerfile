@@ -27,7 +27,11 @@ ENV VITE_GA_ID=$VITE_GA_ID
 # ENABLE_PRERENDER=true : génère un index.html par route avec le contenu + les
 # balises <head> propres à chaque page (titres, canonical, description, JSON-LD).
 ENV ENABLE_PRERENDER=true
-RUN npm run build
+# BUILD_ID change à chaque déploiement : sans lui, Docker réutilise le cache de
+# `npm run build` tant que le code n'a pas bougé, et le build de nuit ne relit
+# jamais l'API (nouveaux articles absents du site, du sitemap et des flux).
+ARG BUILD_ID
+RUN echo "build ${BUILD_ID}" && npm run build
 
 # --- Serve (nginx) ---
 FROM nginx:1.27-alpine

@@ -9,6 +9,7 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_GA_ID: ${VITE_GA_ID:-}
+        BUILD_ID: ${BUILD_ID:-}
     restart: always
     networks:
       app-network:
