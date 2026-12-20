@@ -41,9 +41,9 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     { href: '/app', label: t("L'app", 'The app') },
-    { href: '/articles', label: t('Articles', 'Articles') },
     { href: '/reco-src', label: 'ASV' },
     { href: '/pro', label: 'ASV Pro' },
+    { href: '/articles', label: t('Articles', 'Articles') },
     { href: '/faq', label: 'FAQ' },
     { href: '/partenaires', label: t('Partenaires', 'Partners') },
     { href: '/contact', label: 'Contact' },
