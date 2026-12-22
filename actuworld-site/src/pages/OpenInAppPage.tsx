@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   Smartphone,
   Newspaper,
@@ -65,6 +66,17 @@ export default function OpenInAppPage({ kind }: { kind: SharedContentKind }) {
 
   const Icon = CONTENT.icon;
   const deepLink = `actuworld://${CONTENT.path}`;
+
+  // Liens des mails (?src=mail) : le suivi des clics de Brevo fait passer par
+  // une redirection, et iOS n'ouvre alors plus l'app tout seul. On retente donc
+  // par le scheme natif dès l'arrivée. Android est traité en amont par nginx.
+  const [searchParams] = useSearchParams();
+  const fromMail = searchParams.get("src") === "mail";
+  useEffect(() => {
+    if (!fromMail || !id) return;
+    if (!/iphone|ipad|ipod/i.test(navigator.userAgent)) return;
+    window.location.href = deepLink;
+  }, [fromMail, id, deepLink]);
 
   return (
     <PageWrapper className="min-h-[80vh] bg-aw-bg text-aw-text flex items-center">
