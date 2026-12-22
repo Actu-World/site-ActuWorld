@@ -27,6 +27,7 @@ const LegalNoticePage = lazy(() => import('./pages/LegalNoticePage'));
 const PartnersPage = lazy(() => import('./pages/PartnersPage'));
 const AccountDeletionPage = lazy(() => import('./pages/AccountDeletionPage'));
 const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
+const AccessibilityPage = lazy(() => import('./pages/AccessibilityPage'));
 const EditorialGuidelinesPage = lazy(() => import('./pages/EditorialGuidelinesPage'));
 const OpenInAppPage = lazy(() => import('./pages/OpenInAppPage'));
 const DownloadPage = lazy(() => import('./pages/DownloadPage'));
@@ -119,6 +120,8 @@ export default function App({ skipFirstEntrance = false }: { skipFirstEntrance?:
             <Route path="/suppression-compte" element={<AccountDeletionPage />} />
             <Route path="/securite-enfants" element={<ChildSafetyPage />} />
             <Route path="/child-safety" element={<ChildSafetyPage />} />
+            <Route path="/accessibilite" element={<AccessibilityPage />} />
+            <Route path="/accessibility" element={<AccessibilityPage />} />
             <Route path="/charte-editoriale" element={<EditorialGuidelinesPage />} />
             <Route path="/editorial-guidelines" element={<EditorialGuidelinesPage />} />
             <Route path="/partenaires" element={<PartnersPage />} />

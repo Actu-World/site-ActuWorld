@@ -26,6 +26,7 @@ La rédaction d'ActuWorld publie des articles (sciences, santé, société, éco
 - Confidentialité : https://www.actuworld.fr/privacy
 - Conditions d'utilisation : https://www.actuworld.fr/terms
 - Mentions légales : https://www.actuworld.fr/mentions-legales
+- Accessibilité de l'app : https://www.actuworld.fr/accessibilite
 
 ## Contact
 - E-mail : contact@actuworld.fr

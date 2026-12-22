@@ -7,7 +7,7 @@ export const STATIC_PRERENDER_ROUTES = [
   '/', '/about', '/app', '/reco-src', '/faq', '/partenaires', '/telecharger', '/contact',
   '/pricing', '/privacy', '/terms', '/mentions-legales', '/extension-asv', '/press',
   '/suppression-compte', '/securite-enfants', '/child-safety', '/charte-editoriale',
-  '/editorial-guidelines',
+  '/editorial-guidelines', '/accessibilite', '/accessibility',
 ];
 
 /**

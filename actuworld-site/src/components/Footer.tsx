@@ -28,6 +28,7 @@ export const Footer: React.FC = () => {
     { to: '/charte-editoriale', label: t('Charte éditoriale', 'Editorial guidelines') },
     { to: '/mentions-legales', label: t('Mentions légales', 'Legal notice') },
     { to: '/securite-enfants', label: t('Sécurité des mineurs', 'Child safety') },
+    { to: '/accessibilite', label: t('Accessibilité', 'Accessibility') },
     { to: '/suppression-compte', label: t('Supprimer mon compte', 'Delete my account') },
   ];
 
