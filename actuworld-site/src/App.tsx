@@ -107,8 +107,8 @@ export default function App({ skipFirstEntrance = false }: { skipFirstEntrance?:
             <Route path="/app" element={<AppPage />} />
             <Route path="/reco-src" element={<RecoSrcPage />} />
             <Route path="/pricing" element={<PricingPage />} />
-            {/* Les liens « Voir les formules » d’ASV Pro et du Studio pointent sur /tarifs. */}
-            <Route path="/tarifs" element={<PricingPage />} />
+            {/* Ancienne adresse en double : nginx répond 301, ceci couvre le site de dev. */}
+            <Route path="/tarifs" element={<Navigate to="/pricing" replace />} />
             <Route path="/faq" element={<FaqPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />

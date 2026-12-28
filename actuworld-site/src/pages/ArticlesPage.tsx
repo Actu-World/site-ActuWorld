@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Section } from '../components/Section';
 import { H2 } from '../components/H2';
 import { PageMeta } from '../components/PageMeta';
 import { JsonLd } from '../components/JsonLd';
 import { PageWrapper } from '../components/animations';
+import { PrerenderedContent } from '../components/PrerenderedContent';
+import { isPrerendering, prerenderedHtml } from '../lib/prerendered';
 import { useLanguage } from '../i18n/LanguageContext';
 import { FeaturedArticle, ArticleRow } from '../components/articles/ArticleCards';
 import { resolveAvatarUrl, initialsFromName } from '../lib/studio/images';
@@ -29,6 +31,7 @@ export default function ArticlesPage() {
   const { isEnglish } = useLanguage();
   const t = (fr: string, en: string) => (isEnglish ? en : fr);
   const { theme, username } = useParams();
+  const { pathname } = useLocation();
 
   const [articles, setArticles] = useState<PublicArticleCard[]>([]);
   const [author, setAuthor] = useState<PublicAuthorPage['author'] | null>(null);
@@ -80,6 +83,10 @@ export default function ArticlesPage() {
     }
   };
 
+  // API lente ou en panne : on garde la liste pré-rendue et ses balises.
+  const prerendered = status === 'loading' || status === 'error' ? prerenderedHtml(pathname) : null;
+  if (prerendered) return <PrerenderedContent html={prerendered} />;
+
   // Titre, texte d'en-tête, balises et fil d'Ariane selon la page.
   const name = author ? authorName(author) : username ? `@${username}` : null;
   const themeName = theme ? themeTitle(theme, isEnglish) : null;
@@ -111,7 +118,9 @@ export default function ArticlesPage() {
     : shorten(intro, 160);
   // Page de thème trop maigre (un seul article) : accessible, mais pas indexée.
   const thin = Boolean(theme) && status === 'ready' && !hasMore && articles.length < MIN_THEME_ARTICLES;
-  const noindex = status === 'notfound' || status === 'error' || thin;
+  // Une panne passagère de l'API ne doit pas sortir la page de Google. Au build,
+  // si : l'erreur serait figée dans le HTML pré-rendu.
+  const noindex = status === 'notfound' || thin || (status === 'error' && isPrerendering());
   const avatar = author ? resolveAvatarUrl(author.avatar_url, author.avatar_updated_at) : null;
 
   const [featured, ...rest] = articles;

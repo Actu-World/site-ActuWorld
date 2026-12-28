@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight, ExternalLink, Smartphone } from 'lucide-react';
 import { PageMeta } from '../components/PageMeta';
 import { JsonLd } from '../components/JsonLd';
 import { PageWrapper } from '../components/animations';
+import { PrerenderedContent } from '../components/PrerenderedContent';
+import { isPrerendering, prerenderedHtml } from '../lib/prerendered';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ArticleBody, ImageCredit, ZoomableImage } from '../components/articles/ArticleBody';
 import { ImageLightbox } from '../components/articles/ImageLightbox';
@@ -29,6 +31,7 @@ export default function ArticlePage() {
   const t = (fr: string, en: string) => (isEnglish ? en : fr);
   const { slugId } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const id = articleIdFromParam(slugId);
 
   const [article, setArticle] = useState<PublicArticle | null>(null);
@@ -53,14 +56,20 @@ export default function ArticlePage() {
     return () => { cancelled = true; };
   }, [id, navigate]);
 
+  // API lente ou en panne : on garde l'article pré-rendu et ses balises.
+  const prerendered = status === 'loading' || status === 'error' ? prerenderedHtml(pathname) : null;
+  if (prerendered) return <PrerenderedContent html={prerendered} />;
+
   if (status === 'notfound' || status === 'error') {
     return (
       <PageWrapper className="min-h-[70vh] bg-aw-bg text-aw-text">
         <PageMeta
           title={t('Article introuvable', 'Article not found')}
           description={t("Cet article n'existe pas ou n'est plus publié.", 'This article does not exist or is no longer published.')}
-          path="/articles"
-          noindex
+          path={status === 'notfound' ? '/articles' : pathname}
+          // Une panne passagère de l'API ne doit pas sortir l'article de Google.
+          // Au build, si : l'erreur serait figée dans le HTML pré-rendu.
+          noindex={status === 'notfound' || isPrerendering()}
         />
         <div className="max-w-3xl mx-auto container-px py-20 md:py-28">
           <p className="eyebrow mb-4">{t('Articles', 'Articles')}</p>

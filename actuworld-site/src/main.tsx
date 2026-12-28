@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { LanguageProvider } from './i18n/LanguageContext'
+import { capturePrerendered, isPrerendering } from './lib/prerendered'
 
 const root = document.getElementById('root')!
 
@@ -13,7 +14,10 @@ const root = document.getElementById('root')!
 // le contenu en `opacity: 0` : invisible pour les robots qui n'exécutent pas
 // le JS, et un écran vide le temps que le JS arrive.
 const skipFirstEntrance =
-  root.hasChildNodes() || Boolean((window as { __PRERENDER_INJECTED?: unknown }).__PRERENDER_INJECTED)
+  root.hasChildNodes() || isPrerendering()
+
+// Avant le rendu : createRoot vide #root.
+capturePrerendered(root)
 
 createRoot(root).render(
   <StrictMode>

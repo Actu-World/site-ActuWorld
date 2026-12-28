@@ -144,7 +144,7 @@ function ImportDetail({ id, access }: { id: string; access: ProAccess }) {
             </div>
             {noQuota && (
               <p className="text-sm">
-                <Link to="/tarifs" className="font-semibold text-aw-primary hover:underline">{t('Voir les formules', 'See the plans')}</Link>
+                <Link to="/pricing" className="font-semibold text-aw-primary hover:underline">{t('Voir les formules', 'See the plans')}</Link>
               </p>
             )}
             <p className="text-sm text-aw-muted">
