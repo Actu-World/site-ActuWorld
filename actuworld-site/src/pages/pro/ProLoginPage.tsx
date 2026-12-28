@@ -292,7 +292,7 @@ export default function ProLoginPage() {
           <p className="text-center text-sm text-aw-muted mt-6">
             <Link to="/reco-src" className="link">{t('Comment ASV vérifie', 'How ASV checks')}</Link>
             <span aria-hidden="true"> · </span>
-            <Link to="/tarifs" className="link">{t('Voir les formules', 'See the plans')}</Link>
+            <Link to="/pricing" className="link">{t('Voir les formules', 'See the plans')}</Link>
           </p>
         </div>
       </Section>

@@ -356,7 +356,7 @@ export default function RecoSrcPage() {
           </div>
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-x-6 gap-y-3">
             <Link to="/pro" className="btn-primary w-full sm:w-auto justify-center">{t("Essayer ASV Pro", "Try ASV Pro")}</Link>
-            <Link to="/tarifs" className="btn-link">
+            <Link to="/pricing" className="btn-link">
               {t("Voir les formules", "See the plans")} <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </Link>
             <Link to="/contact" className="btn-link">

@@ -20,7 +20,7 @@ export function ProUpsell({ title, description, compact = false }: Props) {
       <p className="text-sm text-aw-muted inline-flex flex-wrap items-center gap-x-2 gap-y-1">
         <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>{title}</span>
-        <Link to="/tarifs" className="font-semibold text-aw-primary hover:underline">{cta}</Link>
+        <Link to="/pricing" className="font-semibold text-aw-primary hover:underline">{cta}</Link>
       </p>
     );
   }
@@ -29,7 +29,7 @@ export function ProUpsell({ title, description, compact = false }: Props) {
       <Lock className="w-6 h-6 mx-auto text-aw-muted" aria-hidden="true" />
       <h1 className="text-xl sm:text-2xl mt-4">{title}</h1>
       <p className="text-aw-muted text-sm mt-2">{description}</p>
-      <Link to="/tarifs" className="btn-primary mt-6 inline-flex">{cta}</Link>
+      <Link to="/pricing" className="btn-primary mt-6 inline-flex">{cta}</Link>
     </div>
   );
 }

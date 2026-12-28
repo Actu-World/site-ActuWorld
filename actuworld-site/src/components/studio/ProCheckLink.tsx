@@ -98,7 +98,7 @@ function ProCheckDialogs({ check }: { check: ReturnType<typeof useProCheck> }) {
               <p className="text-aw-muted">
                 {t('Avec la formule Pro : 100 vérifications par mois, la synthèse des points à reprendre et l’historique de tes rapports.',
                   'With the Pro plan: 100 checks per month, a summary of what to fix, and the history of your reports.')}{' '}
-                <a href="/tarifs" target="_blank" rel="noopener noreferrer" className="link">{t('Voir les formules', 'See the plans')}</a>
+                <a href="/pricing" target="_blank" rel="noopener noreferrer" className="link">{t('Voir les formules', 'See the plans')}</a>
               </p>
             )}
             <p>
