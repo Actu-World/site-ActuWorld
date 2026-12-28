@@ -14,7 +14,7 @@ export const Footer: React.FC = () => {
     { to: '/articles', label: t('Articles', 'Articles') },
     { to: '/reco-src', label: 'ASV' },
     { to: '/pro', label: 'ASV Pro' },
-    { to: '/tarifs', label: t('Tarifs', 'Pricing') },
+    { to: '/pricing', label: t('Tarifs', 'Pricing') },
     { to: '/about', label: t('À propos', 'About') },
     { to: '/faq', label: 'FAQ' },
     { to: '/partenaires', label: t('Partenaires', 'Partners') },
